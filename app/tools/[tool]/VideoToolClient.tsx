@@ -420,7 +420,7 @@ export default function VideoToolClient({ tool }: { tool: VideoTool }) {
           <span className="uploadButton">Browse video</span>
         </label>
 
-        {file && <video ref={videoRef} className="videoToolPreview" controls playsInline preload="metadata" />}
+        <video ref={videoRef} className="videoToolPreview" controls playsInline preload="metadata" />
 
         {tool === "video-frame-extractor" && <><div className="toolStepHeading"><span>2</span><div><strong>Choose frame settings</strong><small>Set the timestamp and image format</small></div></div><div className="videoControls">
           <label>Frame time (seconds)
