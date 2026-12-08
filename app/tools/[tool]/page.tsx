@@ -3,16 +3,12 @@ import Link from "next/link";
 import{notFound}from"next/navigation";
 import ToolClient from "./ToolClient";
 import VideoToolClient from "./VideoToolClient";
-import SubtitleToolClient from "./SubtitleToolClient";
 import GifCreator from "./GifCreator";
 
 const data={
   "video-frame-extractor":["Video Frame Extractor","Extract a video frame at a chosen timestamp online. Create a JPG or PNG still in your browser without uploading the source video.","Capture an exact video frame locally in your browser without uploading the source.","Choose a video, enter the timestamp, then create the JPG or PNG frame.","video-thumbnail-extractor","Create a thumbnail quickly from the video."],
   "video-thumbnail-extractor":["Video Thumbnail Extractor","Create a thumbnail from a video online. Preview and save a still image in your browser without uploading your source video.","Generate a clean thumbnail locally from your video without uploading it.","Choose a video and create a thumbnail from about one-third into the video.","video-frame-extractor","Use Frame Extractor for an exact timestamp."],
   "video-metadata":["Video Metadata Viewer","Check a video's file size, duration, dimensions and media type online. Inspect local video details in your browser without uploading the file.","Inspect local video file size, duration, dimensions and MIME type without uploading the video.","Choose a video and review the metadata shown on the page.","video-frame-extractor","Extract a frame when you need a visual output."],
-  "video-audio-extractor":["Video Audio Extractor","Extract audio from a compatible video in your browser and save the available audio output. No account or source-file upload is required.","Capture playable WebM/Opus audio locally in your browser without uploading the video.","Choose a video and create the audio file. The video plays once during extraction.","video-metadata","Check the source video details first."],
-  "video-converter-compressor":["Video Converter & Compressor","Convert compatible videos to WebM and adjust output bitrate in your browser. Create a smaller video file without uploading the source.","Convert compatible video formats to WebM and reduce output bitrate locally in your browser.","Choose a video, select quality, then let the browser create the WebM file.","video-frame-extractor","Extract a frame from the converted video when needed."],
-  "subtitle-converter":["Subtitle Converter","Convert subtitle files between SRT and WebVTT formats online. Process the text locally in your browser and download the converted subtitle file.","Convert common subtitle formats locally in your browser without uploading the subtitle file.","Choose an SRT or VTT file, select the output format, then download it.","video-metadata","Inspect the related video file when needed."],
   "video-gif-creator":["Video to GIF Creator","Turn a short video clip into an animated GIF online. Set the clip range, frame rate and size, then create the GIF in your browser.","Trim a short video clip and encode an animated GIF locally in your browser with FPS, size, palette and loop controls.","Choose a video, set the clip range and output controls, then create and download the GIF.","video-frame-extractor","Extract a precise frame when you need a still image."],
   "image-compressor":["Image Compressor","Compress JPG, PNG and WebP images online for free. Reduce image file size in your browser and download an optimized image without an account.","Reduce image file size in your browser without uploading the file to a server.","Choose an image, adjust quality, then generate the compressed file.","image-resizer","Resize the image to exact width and height directly in your browser."],
   "image-size-reducer":["Image Size Reducer","Reduce image file size toward a target KB or MB limit. Optimize an image in your browser for forms, uploads and sharing, then check the final size.","Set a target file size and Vidzora will optimize the image locally in your browser without uploading it.","Choose an image, enter the target size and unit, then generate the optimized file.","image-compressor","Use the general image compressor when you want a simple smaller-file workflow."],
@@ -58,31 +54,13 @@ const seoGuides: Record<string, { intro: string; steps: string[]; tips: string[]
     tips: ["The tool reports browser-readable details; it is not a full forensic metadata extractor.", "Frame-rate information may not be available for every file or browser.", "If the video cannot be read, try a common browser-supported format and keep the original file unchanged."],
     faqs: [["What information can I check?", "The tool displays basic file details such as size, duration, dimensions and media type; some additional details may depend on browser support."], ["Does it modify my video?", "No conversion is required to inspect the metadata."], ["Does the video upload to a server?", "The tool reads the selected file locally in your browser."]]
   },
-  "video-audio-extractor": {
-    intro: "Vidzora Video Audio Extractor records the playable audio stream from a compatible video in your browser and creates a downloadable audio file. It can be useful when you need an audio-only copy of a video you are authorized to process. Browser support and the source codec can affect whether extraction succeeds.",
-    steps: ["Choose a compatible video file from your device.", "Start audio extraction and allow the clip to play through while the browser records the audio.", "Download the generated audio file and test playback before using it."],
-    tips: ["Long videos take longer because extraction plays through the clip in real time.", "Try a shorter clip if your mobile browser runs low on memory or stops processing.", "Only extract audio from material you own or have permission to use."],
-    faqs: [["Is the audio extracted instantly?", "No. The video plays during extraction, so processing can take about as long as the clip."], ["What kind of file is created?", "The tool creates browser-recorded WebM/Opus audio when supported."], ["Why might extraction fail?", "Unsupported codecs, browser limitations or device resource constraints can prevent processing."]]
-  },
-  "video-converter-compressor": {
-    intro: "Vidzora Video Converter & Compressor converts compatible videos to WebM in the browser and offers low, medium and high output-quality settings. It is useful when you need a WebM copy or want to experiment with a smaller output. Actual size and quality depend on the source, selected settings and browser capabilities.",
-    steps: ["Choose a browser-supported video file within the tool's size limit.", "Select a low, medium or high quality setting based on your needs.", "Run the conversion, then download and play the WebM output to verify video and audio."],
-    tips: ["Low quality may create a smaller file but can reduce detail.", "Conversion runs locally and can be resource-intensive, especially for long videos on a phone.", "The result is WebM, not MP4; confirm your destination supports WebM before replacing or sharing a file."],
-    faqs: [["Which output format is created?", "The tool creates WebM video when the browser supports the required recording APIs."], ["Will the output always be smaller?", "No. The output size depends on the source and selected quality settings; compare the files after conversion."], ["Why is conversion unavailable?", "Some browsers do not support the necessary MediaRecorder or canvas capture features."]]
-  },
-  "video-gif-creator": {
+"video-gif-creator": {
     intro: "Vidzora Video to GIF Creator turns a short section of a browser-supported video into an animated GIF. You can set the clip's start and end, frame rate, output width, color palette and looping behavior. To keep processing practical on mobile devices, the tool limits clips to 12 seconds and the output to 180 frames.",
     steps: ["Choose a video file and wait for its preview and duration to load.", "Set the start and end times, then adjust FPS, width, colors and looping as needed.", "Create the GIF, review the preview and download the result when it is ready."],
     tips: ["Shorter clips, lower FPS and narrower output widths usually reduce processing time and file size.", "A GIF uses a limited color palette, so gradients and photographic detail may look different from the source video.", "Keep the selected range within 12 seconds and avoid settings that exceed the frame limit."],
     faqs: [["How long can the GIF clip be?", "The current tool limits a GIF selection to 12 seconds."], ["Can I control the GIF size and motion?", "Yes. You can adjust width, frame rate and color count, and choose whether it loops."], ["What is the source file size limit?", "The tool accepts video files up to 500 MB, although smaller files are generally easier to process on mobile devices."]]
   },
-  "subtitle-converter": {
-    intro: "Vidzora Subtitle Converter changes subtitle text between SubRip (.srt) and WebVTT (.vtt) formats in your browser. It is useful when a video player or publishing platform expects a different subtitle format. You can load a subtitle file, review or edit its text, choose the output format and download the converted copy.",
-    steps: ["Choose an SRT or VTT subtitle file from your device.", "Select WebVTT or SRT as the output format and review the editable text preview.", "Convert and download the new subtitle file, then check its timing and cue text in your target player."],
-    tips: ["Keep a copy of the original subtitle file before conversion.", "Conversion adjusts common timestamp punctuation and format headers; complex or unusual subtitle syntax may need manual review.", "Check that the subtitles remain synchronized with the correct video after conversion."],
-    faqs: [["Which formats are supported?", "The tool converts between SubRip (.srt) and WebVTT (.vtt)."], ["Can I edit subtitles before downloading?", "Yes. The subtitle text preview is editable before conversion."], ["Are subtitle files uploaded?", "The file text is read and converted locally in your browser."]]
-  },
-  "image-compressor": {
+"image-compressor": {
     intro: "Vidzora Image Compressor is a free browser-based image compression tool for JPG, PNG and WebP files. It is useful when an image is too large for a website upload, email attachment, online form or social post. The file is processed in your browser, so you can reduce the size without creating an account or sending the source image to a remote upload service.",
     steps: ["Choose a JPG, PNG or WebP image from your phone or computer.", "Adjust the quality setting until the preview and expected file size are suitable.", "Generate the compressed image and download the result. Keep the original if you need the highest-quality copy."],
     tips: ["For photographs, JPG normally gives a useful balance between size and visual quality.", "For screenshots, logos and graphics with transparency, PNG or WebP may be more appropriate.", "If an upload has a strict KB limit, compress first and then check the final file size before submitting it."],
@@ -136,33 +114,19 @@ export async function generateMetadata({params}:P):Promise<Metadata>{
 }
 
 export default async function Page({params}:P){
-  const{tool}=await params;
-  if(!(tool in data))notFound();
-  const d=data[tool as keyof typeof data];
-  const isVideoTool = tool.startsWith("video-");
-  const isSubtitleTool = tool === "subtitle-converter";
-  const isGifTool = tool === "video-gif-creator";
-  return <>
-    {isGifTool ? <GifCreator /> : isSubtitleTool ? <SubtitleToolClient /> : isVideoTool ? <VideoToolClient tool={tool as "video-frame-extractor" | "video-thumbnail-extractor" | "video-metadata" | "video-audio-extractor" | "video-converter-compressor"} /> : <ToolClient tool={tool as any}/>}
-    <section className="section" aria-labelledby="tool-info-title">
-      <div>
-        <div className="eyebrow">VIDZORA TOOL GUIDE</div>
-        <h2 id="tool-info-title">{d[0]}</h2>
-      </div>
-      <div>
-        <p>{d[2]}</p>
-        <p>{seoGuides[tool]?.intro}</p>
-        <h3>How to use {d[0]}</h3>
-        <ol>{(seoGuides[tool]?.steps ?? [d[3]]).map((step)=><li key={step}>{step}</li>)}</ol>
-        <h3>Tips for better results</h3>
-        <ul>{(seoGuides[tool]?.tips ?? []).map((tip)=><li key={tip}>{tip}</li>)}</ul>
-        <p><strong>Privacy:</strong> this is a browser-first workflow and no account is required.</p>
-        <p><Link className="freeToolsCta" href={"/tools/"+d[4]}>{d[5]} →</Link> · <Link className="freeToolsCta" href="/tools">View all free tools →</Link></p>
-      </div>
-    </section>
-    {seoGuides[tool] && <section className="section faq" aria-labelledby="tool-faq-title">
-      <div><div className="eyebrow">FAQ</div><h2 id="tool-faq-title">Common questions</h2></div>
-      <div>{seoGuides[tool].faqs.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
-    </section>}
-  </>
+ const {tool}=await params;if(!(tool in data))notFound();const d=data[tool as keyof typeof data];
+ const guide=seoGuides[tool];const isVideoTool=tool.startsWith("video-");const isGifTool=tool==="video-gif-creator";
+ const canonical="https://vidzora-pi.vercel.app/tools/"+tool;
+ const faq=guide?.faqs??[];
+ const schema:any={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":d[0],"description":d[1],"url":canonical,"isPartOf":{"@type":"WebSite","name":"Vidzora","url":"https://vidzora-pi.vercel.app/"}},{"@type":"SoftwareApplication","name":"Vidzora "+d[0],"applicationCategory":"UtilitiesApplication","operatingSystem":"Web","isAccessibleForFree":true,"description":d[1],"url":canonical,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,name:"Home",item:"https://vidzora-pi.vercel.app/"},{"@type":"ListItem","position":2,name:"Tools",item:"https://vidzora-pi.vercel.app/tools"},{"@type":"ListItem","position":3,name:d[0],item:canonical}]}]};
+ if(faq.length)schema["@graph"].push({"@type":"FAQPage","mainEntity":faq.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))} as never);
+ return <main className="toolsShell toolPageShell">
+  <header className="nav"><Link className="brand" href="/">vidzora<span>®</span></Link><nav><Link href="/">Home</Link><Link href="/tools">All tools</Link></nav></header>
+  <section className="toolHero"><div className="eyebrow">VIDZORA · FREE ONLINE TOOL</div><h1>{d[0]}</h1><p>{d[2]}</p><div className="breadcrumb"><Link href="/">Home</Link><span> / </span><Link href="/tools">Tools</Link><span> / </span><span>{d[0]}</span></div></section>
+  <div className="toolWorkspace">{isGifTool?<GifCreator/>:isVideoTool?<VideoToolClient tool={tool as "video-frame-extractor"|"video-thumbnail-extractor"|"video-metadata"}/>:<ToolClient tool={tool as any}/>}</div>
+  <section className="section toolGuide"><div><div className="eyebrow">PRACTICAL GUIDE</div><h2>How to use {d[0]}</h2></div><div><p className="guideLead">{guide?.intro??d[2]}</p><h3>Step-by-step instructions</h3><ol>{(guide?.steps??[d[3]]).map((s,i)=><li key={s}><span>{String(i+1).padStart(2,"0")}</span>{s}</li>)}</ol><h3>Tips for better results</h3><ul>{(guide?.tips??[]).map(t=><li key={t}>{t}</li>)}</ul><p className="privacyNote"><strong>File handling:</strong> This tool is designed for browser-first processing. Keep an original copy and review the output before using it.</p><div className="relatedTool"><span>RELATED TOOL</span><Link href={"/tools/"+d[4]}><strong>{d[5]}</strong><b>↗</b></Link><Link href="/tools" className="textLink">Explore all 13 tools →</Link></div></div></section>
+  {faq.length>0&&<section className="section faq toolFaq"><div><div className="eyebrow">HELP & ANSWERS</div><h2>Frequently asked questions</h2></div><div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>}
+  <footer><span>© {new Date().getFullYear()} Vidzora</span><span><Link href="/about">About</Link> · <Link href="/contact">Contact</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span></footer>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
+ </main>;
 }
