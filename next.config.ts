@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  async headers() {
+  async redirects() {\n    return [\n      { source: "/tools/image-size-reducer", destination: "/tools/compress-image-to-50kb", permanent: true },\n      { source: "/tools/video-thumbnail-extractor", destination: "/tools/video-thumbnail-maker", permanent: true },\n      { source: "/tools/video-metadata", destination: "/tools/video-metadata-viewer", permanent: true },\n      { source: "/tools/video-gif-creator", destination: "/tools/video-to-gif", permanent: true },\n    ];\n  },\n  async headers() {
     return [
       {
         source: "/(.*)",
