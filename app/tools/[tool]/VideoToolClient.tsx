@@ -4,7 +4,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import ToolsAd from "../tools-ad";
 
 type VideoTool =
   | "video-frame-extractor"
@@ -421,7 +420,7 @@ export default function VideoToolClient({ tool }: { tool: VideoTool }) {
           <span className="uploadButton">Browse video</span>
         </label>
 
-        <video ref={videoRef} className="videoToolPreview" controls playsInline preload="metadata" />
+        {file && <video ref={videoRef} className="videoToolPreview" controls playsInline preload="metadata" />}
 
         {tool === "video-frame-extractor" && <><div className="toolStepHeading"><span>2</span><div><strong>Choose frame settings</strong><small>Set the timestamp and image format</small></div></div><div className="videoControls">
           <label>Frame time (seconds)
@@ -455,7 +454,5 @@ export default function VideoToolClient({ tool }: { tool: VideoTool }) {
         {busy && progress > 0 && <div className="toolMessage" role="status" aria-live="polite">Processing {progress}%</div>}
         {busy && tool === "video-converter-compressor" && <button type="button" className="toolButton secondary" onClick={cancelProcessing}>Cancel</button>}
         {message && <div className="toolMessage" role="status">{message}</div>}
-      </div>
-
     </section>;
 }
