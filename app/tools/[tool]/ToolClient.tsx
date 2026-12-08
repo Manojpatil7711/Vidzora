@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type Output = { blob: Blob; name: string };
+type Output = { blob: Blob; name: string; sourceBytes?: number };
 import ToolsAd from "../tools-ad";
 
 type K =
@@ -17,14 +17,14 @@ type K =
   | "image-size-reducer";
 
 const cfg: Record<K, { t: string; d: string; a: string; m?: boolean }> = {
-  "image-compressor": { t: "Image Compressor", d: "Compress JPG, PNG and WebP images in your browser.", a: "image/jpeg,image/png,image/webp" },
-  "image-size-reducer": { t: "Image Size Reducer", d: "Reduce an image to a target KB, MB or GB size in your browser.", a: "image/jpeg,image/png,image/webp" },
-  "image-resizer": { t: "Image Resizer", d: "Resize an image to exact dimensions.", a: "image/jpeg,image/png,image/webp" },
+  "image-compressor": { t: "Image Compressor", d: "Batch-compress JPG, PNG and WebP images with adjustable quality.", a: "image/jpeg,image/png,image/webp", m: true },
+  "image-size-reducer": { t: "Compress Image to 50KB", d: "Reduce images to 20KB, 50KB, 100KB, 200KB or a custom target size.", a: "image/jpeg,image/png,image/webp", m: true },
+  "image-resizer": { t: "Image Resizer", d: "Batch-resize images to exact pixel dimensions.", a: "image/jpeg,image/png,image/webp", m: true },
   "jpg-to-pdf": { t: "JPG to PDF", d: "Convert one or more images into a single PDF.", a: "image/jpeg,image/png,image/webp", m: true },
   "pdf-to-jpg": { t: "PDF to JPG", d: "Convert PDF pages into JPG images.", a: "application/pdf" },
   "compress-pdf": { t: "Compress PDF", d: "Rebuild image-based PDF pages at a smaller size.", a: "application/pdf" },
   "merge-pdf": { t: "Merge PDF", d: "Combine multiple PDF files into one.", a: "application/pdf", m: true },
-  "image-converter": { t: "JPG PNG WebP Converter", d: "Convert images between JPG, PNG and WebP.", a: "image/jpeg,image/png,image/webp" },
+  "image-converter": { t: "JPG PNG WebP Converter", d: "Batch-convert images between JPG, PNG and WebP.", a: "image/jpeg,image/png,image/webp", m: true },
   "image-cropper": { t: "Image Cropper", d: "Crop an image and download the result.", a: "image/jpeg,image/png,image/webp" },
 };
 
@@ -95,7 +95,8 @@ function blob(c: HTMLCanvasElement, t: string, q?: number) {
 async function compressToTargetSize(
   image: HTMLImageElement,
   targetBytes: number,
-  onProgress?: (message: string) => void
+  onProgress?: (message: string) => void,
+  qualityCap = 0.95
 ) {
   if (!Number.isFinite(targetBytes) || targetBytes < 1024) {
     throw Error("Target size must be at least 1 KB.");
@@ -126,7 +127,7 @@ async function compressToTargetSize(
     // Binary-search quality instead of blindly lowering it. This keeps the
     // highest possible visual quality for the requested target size.
     let low = 0.05;
-    let high = 0.95;
+    let high = Math.max(0.1, Math.min(0.98, qualityCap));
     let best: Blob | null = null;
 
     for (let i = 0; i < 8; i++) {
@@ -218,7 +219,7 @@ async function mergePdfs(files: File[]) {
   return bytesToPdfBlob(await out.save());
 }
 
-async function renderPdf(file: File, onProgress?: (n: number) => void) {
+async function renderPdf(file: File, onProgress?: (n: number) => void, quality = 0.88, maxDimension = 1800) {
   const pdfjs = await pdfJs();
   const data = new Uint8Array(await file.arrayBuffer());
   const doc = await pdfjs.getDocument({ data }).promise;
@@ -226,21 +227,20 @@ async function renderPdf(file: File, onProgress?: (n: number) => void) {
   for (let n = 1; n <= doc.numPages; n++) {
     const page = await doc.getPage(n);
     const base = page.getViewport({ scale: 1.35 });
-    const max = 1800;
-    const scale = Math.min(1.35, max / Math.max(base.width, base.height));
+    const scale = Math.min(1.35, maxDimension / Math.max(base.width, base.height));
     const viewport = page.getViewport({ scale });
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
     await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport }).promise;
-    items.push({ blob: await blob(canvas, "image/jpeg", 0.88), page: n });
+    items.push({ blob: await blob(canvas, "image/jpeg", quality), page: n });
     onProgress?.(n);
   }
   await doc.destroy();
   return items;
 }
 
-export default function ToolClient({ tool }: { tool: K }) {
+export default function ToolClient({ tool, initialTargetSize = "500" }: { tool: K; initialTargetSize?: string }) {
   const c = cfg[tool];
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -252,10 +252,12 @@ export default function ToolClient({ tool }: { tool: K }) {
   const [w, setW] = useState("1200");
   const [h, setH] = useState("800");
   const [q, setQ] = useState(75);
-  const [targetSize, setTargetSize] = useState("500");
+  const [targetSize, setTargetSize] = useState(initialTargetSize);
   const [targetUnit, setTargetUnit] = useState<"KB" | "MB" | "GB">("KB");
   const [fmt, setFmt] = useState("image/jpeg");
   const [crop, setCrop] = useState({ x: 0, y: 0, w: 800, h: 600 });
+  const [pdfQuality, setPdfQuality] = useState(72);
+  const [pdfResolution, setPdfResolution] = useState(1600);
 
   async function run() {
     if (!files.length) return setMsg("Choose a file first.");
@@ -267,7 +269,6 @@ export default function ToolClient({ tool }: { tool: K }) {
 
     try {
       if (tool === "image-compressor" || tool === "image-size-reducer") {
-        const i = await read(files[0]);
         const targetValue = Number.parseFloat(targetSize);
         const targetBytes = targetValue * (targetUnit === "GB" ? 1024 * 1024 * 1024 : targetUnit === "MB" ? 1024 * 1024 : 1024);
 
@@ -275,32 +276,33 @@ export default function ToolClient({ tool }: { tool: K }) {
           throw Error("Enter a valid target size.");
         }
 
-        const result = await compressToTargetSize(i, targetBytes, setMsg);
-        nextOutputs.push({
-          blob: result.blob,
-          name: "vidzora-compressed.webp"
-        });
+        for (let index = 0; index < files.length; index++) {
+          const file = files[index];
+          setMsg("Optimizing image " + (index + 1) + " of " + files.length + "…");
+          const image = await read(file);
+          const result = await compressToTargetSize(image, targetBytes, setMsg, q / 100);
+          nextOutputs.push({ blob: result.blob, name: file.name.replace(/\.[^.]+$/, "") + "-compressed.webp", sourceBytes: file.size });
+        }
       } else if (tool === "image-resizer") {
-        const i = await read(files[0]);
         const requestedWidth = Math.max(1, Number.parseInt(w, 10) || 1);
         const requestedHeight = Math.max(1, Number.parseInt(h, 10) || 1);
-        const safe = safeCanvas(requestedWidth, requestedHeight);
-        const x = safe.canvas;
-        if (safe.scale < 1) setMsg("Large output was safely scaled to fit this device's memory."); 
-        x.getContext("2d")!.drawImage(i, 0, 0, x.width, x.height);
-        nextOutputs.push({
-          blob: await blob(x, files[0].type === "image/png" ? "image/png" : "image/jpeg", .9),
-          name: "vidzora-resized." + (files[0].type === "image/png" ? "png" : "jpg")
-        });
+        for (let index = 0; index < files.length; index++) {
+          const file = files[index], image = await read(file);
+          const safe = safeCanvas(requestedWidth, requestedHeight), x = safe.canvas;
+          if (safe.scale < 1) setMsg("Large output was safely scaled to fit this device's memory.");
+          x.getContext("2d")!.drawImage(image, 0, 0, x.width, x.height);
+          const ext = file.type === "image/png" ? "png" : "jpg";
+          nextOutputs.push({ blob: await blob(x, file.type === "image/png" ? "image/png" : "image/jpeg", .9), name: file.name.replace(/\.[^.]+$/, "") + "-resized." + ext, sourceBytes: file.size });
+        }
       } else if (tool === "jpg-to-pdf") {
         nextOutputs.push({ blob: await imagesToPdf(files), name: "vidzora-images.pdf" });
       } else if (tool === "merge-pdf") {
         nextOutputs.push({ blob: await mergePdfs(files), name: "vidzora-merged.pdf" });
       } else if (tool === "pdf-to-jpg") {
-        const pages = await renderPdf(files[0], (n) => setMsg("Rendering page " + n + "…"));
+        const pages = await renderPdf(files[0], (n) => setMsg("Rendering page " + n + "…"), 0.9, pdfResolution);
         pages.forEach((p) => nextOutputs.push({ blob: p.blob, name: "vidzora-page-" + p.page + ".jpg" }));
       } else if (tool === "compress-pdf") {
-        const pages = await renderPdf(files[0], (n) => setMsg("Compressing page " + n + "…"));
+        const pages = await renderPdf(files[0], (n) => setMsg("Compressing page " + n + "…"), pdfQuality / 100, pdfResolution);
         const jpgFiles = pages.map((p, i) => new File([p.blob], "page-" + (i + 1) + ".jpg", { type: "image/jpeg" }));
         const out = await imagesToPdf(jpgFiles);
         if (out.size >= files[0].size) {
@@ -310,15 +312,14 @@ export default function ToolClient({ tool }: { tool: K }) {
           nextOutputs.push({ blob: out, name: "vidzora-compressed.pdf" });
         }
       } else if (tool === "image-converter") {
-        const i = await read(files[0]);
-        const safe = safeCanvas(i.naturalWidth, i.naturalHeight);
-        const x = safe.canvas;
-        if (safe.scale < 1) setMsg("Large image was safely downscaled to avoid low-memory errors.");
-        x.getContext("2d")!.drawImage(i, 0, 0, x.width, x.height);
-        nextOutputs.push({
-          blob: await blob(x, fmt, .92),
-          name: "vidzora-converted." + fmt.split("/")[1].replace("jpeg", "jpg")
-        });
+        for (let index = 0; index < files.length; index++) {
+          const file = files[index], image = await read(file);
+          const safe = safeCanvas(image.naturalWidth, image.naturalHeight), x = safe.canvas;
+          if (safe.scale < 1) setMsg("Large image was safely downscaled to avoid low-memory errors.");
+          x.getContext("2d")!.drawImage(image, 0, 0, x.width, x.height);
+          const ext = fmt.split("/")[1].replace("jpeg", "jpg");
+          nextOutputs.push({ blob: await blob(x, fmt, .92), name: file.name.replace(/\.[^.]+$/, "") + "-converted." + ext, sourceBytes: file.size });
+        }
       } else if (tool === "image-cropper") {
         const i = await read(files[0]);
         const x = Math.max(0, Math.min(crop.x, i.naturalWidth - 1));
@@ -334,7 +335,7 @@ export default function ToolClient({ tool }: { tool: K }) {
 
       if (nextOutputs.length) {
         setOutputs(nextOutputs);
-        setMsg(nextOutputs.length > 1 ? "Ready — choose which page to download." : "Done — your file is ready.");
+        setMsg(nextOutputs.length > 1 ? "Ready — " + nextOutputs.length + " files processed. Download each result below." : "Done — your file is ready.");
       }
     } catch (e: any) {
       const name = String(e?.name || "");
@@ -361,19 +362,20 @@ export default function ToolClient({ tool }: { tool: K }) {
   return <main className="toolShell">
     <header className="nav">
       <a className="brand" href="/">Vidzora<span>•</span></a>
-      <nav><a href="/tools">All tools</a><a href="/">Downloader</a></nav>
+      <nav><a href="/tools">All tools</a><a href="/">Home</a></nav>
     </header>
     <section className="toolHero">
       <div className="eyebrow">Vidzora FREE TOOL</div>
       <h1>{c.t}</h1>
       <p>{c.d}</p>
       <div className="toolBox">
-        <label className="dropZone">
+        <label className="dropZone" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const picked = Array.from(e.dataTransfer.files).filter(file => c.a.split(",").some(type => file.type === type || (type.endsWith("/*") && file.type.startsWith(type.slice(0,-1))))); if (picked.length) { setFiles(c.m ? picked : picked.slice(0,1)); setMsg(""); } }}>
           <input type="file" accept={c.a} multiple={!!c.m}
             onChange={e => { setFiles(Array.from(e.target.files || [])); setMsg(""); }} />
           <strong>{files.length ? files.length + " file(s) selected" : "Choose file" + (c.m ? "s" : "")}</strong>
-          <span>Tap to browse or select from your device</span>
+          <span>Tap to browse or drag and drop {c.m ? "files" : "a file"}</span>
         </label>
+        {files.length > 0 && <div className="fileQueue" aria-live="polite">{files.map((file,index)=><div className="fileQueueItem" key={file.name + file.lastModified + index}><span>{file.name}</span><small>{(file.size / 1024).toFixed(1)} KB</small></div>)}</div>}
         {(tool === "image-compressor" || tool === "image-size-reducer") && <>
           <div className="controls2">
             <label>Target size
@@ -393,7 +395,9 @@ export default function ToolClient({ tool }: { tool: K }) {
               </select>
             </label>
           </div>
-          <div className="toolMessage">Targets the requested size while preserving the highest practical quality.</div>
+          {tool === "image-size-reducer" && <div className="quickTargets" aria-label="Popular target sizes">{[20,50,100,200].map(size=><button type="button" className={targetUnit === "KB" && Number(targetSize) === size ? "active" : ""} key={size} onClick={()=>{setTargetSize(String(size));setTargetUnit("KB");}}>{size} KB</button>)}</div>}
+          <label className="advancedLabel"><span>Quality ceiling · {q}%</span><input type="range" min="40" max="95" step="5" value={q} onChange={e=>setQ(Number(e.target.value))}/></label>
+          <div className="toolMessage">Batch optimization uses WebP encoding and searches for the best quality that fits your target. The final size can vary by image.</div>
         </>}
         {tool === "image-resizer" && <>
           <label className="control">Banner / platform preset
@@ -420,6 +424,11 @@ export default function ToolClient({ tool }: { tool: K }) {
           </div>
           <div className="toolMessage">Choose a platform preset or enter any custom pixel dimensions.</div>
         </>}
+        {(tool === "pdf-to-jpg" || tool === "compress-pdf") && <div className="controls2">
+          {tool === "compress-pdf" && <label>Compression quality<select value={pdfQuality} onChange={e=>setPdfQuality(Number(e.target.value))}><option value={55}>Smaller file · 55%</option><option value={72}>Balanced · 72%</option><option value={85}>Higher detail · 85%</option></select></label>}
+          <label>Page resolution<select value={pdfResolution} onChange={e=>setPdfResolution(Number(e.target.value))}><option value={1000}>Standard · 1000px</option><option value={1600}>High · 1600px</option><option value={2200}>Very high · 2200px</option></select></label>
+        </div>}
+        {tool === "compress-pdf" && <div className="toolMessage">This method rebuilds PDF pages as images. Text may no longer be selectable or searchable. Keep your original PDF.</div>}
         {tool === "image-converter" && <label className="control">Output
           <select value={fmt} onChange={e => setFmt(e.target.value)}>
             <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>
@@ -432,7 +441,8 @@ export default function ToolClient({ tool }: { tool: K }) {
           <label>Height<input type="number" value={crop.h} onChange={e => setCrop({ ...crop, h: +e.target.value })} /></label>
         </div>}
         <button className="toolRun" disabled={busy} onClick={startGenerate}>{busy ? "Preparing file…" : "Generate"}</button>
-        {outputs.length > 0 && <div className="toolOutputs" aria-label="Generated files">\n          {outputs.map((item) => <button key={item.name} type="button" className="toolMessage" onClick={() => dl(item.blob, item.name)}>⬇ {item.name}</button>)}\n        </div>}\n        {msg && <div className="toolMessage">{msg}</div>}
+        {outputs.length > 0 && <div className="toolOutputs" aria-label="Generated files">{outputs.map((item) => <div key={item.name}><button type="button" className="toolMessage" onClick={() => dl(item.blob, item.name)}>⬇ {item.name}</button>{item.sourceBytes !== undefined && <div className="outputStats">Before {(item.sourceBytes/1024).toFixed(1)} KB · After {(item.blob.size/1024).toFixed(1)} KB{item.sourceBytes>item.blob.size ? " · Saved " + Math.round((1-item.blob.size/item.sourceBytes)*100) + "%" : ""}</div>}</div>)}</div>}
+        {msg && <div className="toolMessage" role="status" aria-live="polite">{msg}</div>}
       </div>
       <div className="toolTrust"><b>✓ Simple</b><b>✓ Mobile friendly</b><b>✓ No account</b></div>
       <div className="toolPageAd"><ToolsAd variant="rectangle" /></div>
