@@ -3,7 +3,6 @@ import Link from "next/link";
 import{notFound}from"next/navigation";
 import ToolClient from "./ToolClient";
 import VideoToolClient from "./VideoToolClient";
-import SubtitleToolClient from "./SubtitleToolClient";
 import GifCreator from "./GifCreator";
 
 const data={
@@ -125,7 +124,7 @@ export default async function Page({params}:P){
  const guide=seoGuides[tool];const isVideoTool=tool.startsWith("video-");const isGifTool=tool==="video-gif-creator";
  const canonical="https://vidzora-pi.vercel.app/tools/"+tool;
  const faq=guide?.faqs??[];
- const schema={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":d[0],"description":d[1],"url":canonical,"isPartOf":{"@type":"WebSite","name":"Vidzora","url":"https://vidzora-pi.vercel.app/"}},{"@type":"SoftwareApplication","name":"Vidzora "+d[0],"applicationCategory":"UtilitiesApplication","operatingSystem":"Web","isAccessibleForFree":true,"description":d[1],"url":canonical,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,name:"Home",item:"https://vidzora-pi.vercel.app/"},{"@type":"ListItem","position":2,name:"Tools",item:"https://vidzora-pi.vercel.app/tools"},{"@type":"ListItem","position":3,name:d[0],item:canonical}]}]};
+ const schema:any={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":d[0],"description":d[1],"url":canonical,"isPartOf":{"@type":"WebSite","name":"Vidzora","url":"https://vidzora-pi.vercel.app/"}},{"@type":"SoftwareApplication","name":"Vidzora "+d[0],"applicationCategory":"UtilitiesApplication","operatingSystem":"Web","isAccessibleForFree":true,"description":d[1],"url":canonical,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,name:"Home",item:"https://vidzora-pi.vercel.app/"},{"@type":"ListItem","position":2,name:"Tools",item:"https://vidzora-pi.vercel.app/tools"},{"@type":"ListItem","position":3,name:d[0],item:canonical}]}]};
  if(faq.length)schema["@graph"].push({"@type":"FAQPage","mainEntity":faq.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))} as never);
  return <main className="toolsShell toolPageShell">
   <header className="nav"><Link className="brand" href="/">vidzora<span>®</span></Link><nav><Link href="/">Home</Link><Link href="/tools">All tools</Link></nav></header>
