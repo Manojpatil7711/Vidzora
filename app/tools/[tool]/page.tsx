@@ -108,9 +108,26 @@ type P={params:Promise<{tool:string}>};
 
 export function generateStaticParams(){return Object.keys(data).map(tool=>({tool}))}
 
+const seoTitles:Record<string,string>={
+ "image-compressor":"Compress Images Online Free – JPG, PNG & WebP",
+ "image-size-reducer":"Reduce Image Size to KB Online",
+ "image-resizer":"Resize Image to Exact Pixels Online",
+ "image-converter":"JPG to PNG & WebP Converter Online",
+ "image-cropper":"Crop Image Online Free",
+ "jpg-to-pdf":"JPG to PDF Converter Online Free",
+ "pdf-to-jpg":"PDF to JPG Converter Online Free",
+ "compress-pdf":"Compress PDF Online Free",
+ "merge-pdf":"Merge PDF Files Online Free",
+ "video-frame-extractor":"Video Frame Extractor – Save JPG or PNG",
+ "video-thumbnail-extractor":"Video Thumbnail Maker Online",
+ "video-metadata":"Video Metadata Viewer – Check Size & Duration",
+ "video-gif-creator":"Video to GIF Converter Online Free"
+};
 export async function generateMetadata({params}:P):Promise<Metadata>{
-  const{tool}=await params,d=data[tool as keyof typeof data];
-  return d?{title:d[0],description:d[1],alternates:{canonical:"/tools/"+tool},robots:{index:true,follow:true},openGraph:{title:d[0]+" | Vidzora",description:d[1],url:"/tools/"+tool,type:"website"},twitter:{card:"summary",title:d[0]+" | Vidzora",description:d[1]}}:{}
+ const {tool}=await params,d=data[tool as keyof typeof data];
+ if(!d)return {};
+ const title=seoTitles[tool]??d[0],description=d[1],url="/tools/"+tool;
+ return {title,description,alternates:{canonical:url},robots:{index:true,follow:true},openGraph:{title:title+" | Vidzora",description,url,type:"website"},twitter:{card:"summary",title:title+" | Vidzora",description}};
 }
 
 export default async function Page({params}:P){
