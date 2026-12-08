@@ -131,18 +131,26 @@ export async function generateMetadata({params}:P):Promise<Metadata>{
 }
 
 export default async function Page({params}:P){
- const {tool}=await params;if(!(tool in data))notFound();const d=data[tool as keyof typeof data];
- const guide=seoGuides[tool];const isVideoTool=tool.startsWith("video-");const isGifTool=tool==="video-to-gif";
+ const {tool}=await params;
+ if(!(tool in data))notFound();
+ const d=data[tool as keyof typeof data];
+ const guide=seoGuides[tool];
+ const isVideoTool=tool.startsWith("video-");
+ const isGifTool=tool==="video-to-gif";
  const canonical="https://vidzora-pi.vercel.app/tools/"+tool;
  const faq=guide?.faqs??[];
- const schema:any={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":d[0],"description":d[1],"url":canonical,"isPartOf":{"@type":"WebSite","name":"Vidzora","url":"https://vidzora-pi.vercel.app/"}},{"@type":"SoftwareApplication","name":"Vidzora "+d[0],"applicationCategory":"UtilitiesApplication","operatingSystem":"Web","isAccessibleForFree":true,"description":d[1],"url":canonical,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,name:"Home",item:"https://vidzora-pi.vercel.app/"},{"@type":"ListItem","position":2,name:"Tools",item:"https://vidzora-pi.vercel.app/tools"},{"@type":"ListItem","position":3,name:d[0],item:canonical}]}]};
- if(faq.length)schema["@graph"].push({"@type":"FAQPage","mainEntity":faq.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))} as never);
+ const internalTool=tool==="compress-image-to-50kb"?"image-size-reducer":tool==="video-thumbnail-maker"?"video-thumbnail-extractor":tool==="video-metadata-viewer"?"video-metadata":tool==="video-to-gif"?"video-gif-creator":tool;
+ const schema:any={"@context":"https://schema.org","@graph":[
+  {"@type":"WebPage","name":d[0],"description":d[1],"url":canonical,"isPartOf":{"@type":"WebSite","name":"Vidzora","url":"https://vidzora-pi.vercel.app/"}},
+  {"@type":"SoftwareApplication","name":"Vidzora "+d[0],"applicationCategory":"UtilitiesApplication","operatingSystem":"Web","isAccessibleForFree":true,"description":d[1],"url":canonical,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,name:"Home",item:"https://vidzora-pi.vercel.app/"},{"@type":"ListItem","position":2,name:"Tools",item:"https://vidzora-pi.vercel.app/tools"},{"@type":"ListItem","position":3,name:d[0],item:canonical}]}
+ ]};
+ if(faq.length)schema["@graph"].push({"@type":"FAQPage","mainEntity":faq.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))});
  return <main className="toolsShell toolPageShell">
   <header className="nav"><Link className="brand" href="/">vidzora<span>®</span></Link><nav><Link href="/">Home</Link><Link href="/tools">All tools</Link></nav></header>
   <section className="toolHero"><div className="eyebrow">VIDZORA · FREE ONLINE TOOL</div><h1>{d[0]}</h1><p>{d[2]}</p><div className="breadcrumb"><Link href="/">Home</Link><span> / </span><Link href="/tools">Tools</Link><span> / </span><span>{d[0]}</span></div></section>
-  const internalTool=tool==="compress-image-to-50kb"?"image-size-reducer":tool==="video-thumbnail-maker"?"video-thumbnail-extractor":tool==="video-metadata-viewer"?"video-metadata":tool==="video-to-gif"?"video-gif-creator":tool;
- return <main className="toolsShell toolPageShell">
-  <section className="section toolGuide"><div><div className="eyebrow">PRACTICAL GUIDE</div><h2>How to use {d[0]}</h2></div><div><p className="guideLead">{guide?.intro??d[2]}</p><h3>Step-by-step instructions</h3><ol>{(guide?.steps??[d[3]]).map((s,i)=><li key={s}><span>{String(i+1).padStart(2,"0")}</span>{s}</li>)}</ol><h3>Tips for better results</h3><ul>{(guide?.tips??[]).map(t=><li key={t}>{t}</li>)}</ul><p className="privacyNote"><strong>File handling:</strong> This tool is designed for browser-first processing. Keep an original copy and review the output before using it.</p><div className="relatedTool"><span>RELATED TOOL</span><Link href={"/tools/"+d[4]}><strong>{d[5]}</strong><b>↗</b></Link><Link href="/tools" className="textLink">Explore all 13 tools →</Link></div></div></section>
+  <div className="toolWorkspace">{isGifTool?<GifCreator/>:isVideoTool?<VideoToolClient tool={internalTool as "video-frame-extractor"|"video-thumbnail-extractor"|"video-metadata"}/>:<ToolClient tool={internalTool as any} initialTargetSize={tool==="compress-image-to-50kb"?"50":"500"}/>}</div>
+  <section className="section toolGuide"><div><div className="eyebrow">PRACTICAL GUIDE</div><h2>How to use {d[0]}</h2></div><div><p className="guideLead">{guide?.intro??d[2]}</p><h3>Step-by-step instructions</h3><ol>{(guide?.steps??[d[3]]).map((step,i)=><li key={step}><span>{String(i+1).padStart(2,"0")}</span>{step}</li>)}</ol><h3>Tips for better results</h3><ul>{(guide?.tips??[]).map(tip=><li key={tip}>{tip}</li>)}</ul><p className="privacyNote"><strong>File handling:</strong> This tool is designed for browser-first processing. Keep an original copy and review the output before using it.</p><div className="relatedTool"><span>RELATED TOOL</span><Link href={"/tools/"+d[4]}><strong>{d[5]}</strong><b>↗</b></Link><Link href="/tools" className="textLink">Explore all 13 tools →</Link></div></div></section>
   {faq.length>0&&<section className="section faq toolFaq"><div><div className="eyebrow">HELP & ANSWERS</div><h2>Frequently asked questions</h2></div><div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>}
   <footer><span>© {new Date().getFullYear()} Vidzora</span><span><Link href="/about">About</Link> · <Link href="/contact">Contact</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span></footer>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
