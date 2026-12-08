@@ -6,35 +6,36 @@ const siteUrl = "https://vidzora-pi.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Free Social Video Downloader & Online File Tools | Vidzora",
+    default: "Free Online Image, PDF & Creator Tools | Vidzora",
     template: "%s | Vidzora"
   },
   description:
-    "Download publicly accessible social videos in available MP4 or audio formats, and use free online tools to compress images, convert files and work with PDFs. No account required; support varies by platform.",
+    "Free browser-based tools to compress and resize images, target exact KB sizes, convert and manage PDFs, and create useful video assets. No account required.",
   keywords: [
-    "video downloader",
-    "social video downloader",
-    "online video downloader",
-    "Instagram video downloader",
-    "Facebook video downloader",
-    "TikTok video downloader",
-    "download public videos",
+    "image compressor",
+    "image size reducer",
+    "image resizer",
+    "photo KB reducer",
+    "JPG to PDF",
+    "compress PDF",
+    "merge PDF",
+    "video thumbnail maker",
+    "video to GIF",
     "Vidzora"
   ],
   alternates: { canonical: siteUrl + "/" },
   openGraph: {
-    title: "Free Social Video Downloader & Online File Tools | Vidzora",
+    title: "Free Online Image, PDF & Creator Tools | Vidzora",
     description:
-      "Get available MP4 or audio downloads for supported public video links, plus free browser-based image and PDF tools. No account required; platform availability varies.",
+      "Compress and resize images, prepare PDFs, and create video assets with useful browser-based tools.",
     url: siteUrl + "/",
     siteName: "Vidzora",
     type: "website"
   },
   twitter: {
     card: "summary",
-    title: "Free Social Video Downloader & Online File Tools | Vidzora",
-    description:
-      "Fast, clean and mobile-friendly public video downloader."
+    title: "Free Online Image, PDF & Creator Tools | Vidzora",
+    description: "Practical free image, PDF and creator utilities."
   },
   robots: { index: true, follow: true },
   verification: { google: "4dCJJ9eYqXHJqOKHlvTEzfBfLo0TO4k1fthx0LYNL2E" }
@@ -51,20 +52,22 @@ export default function RootLayout({
         "@id": siteUrl + "/#website",
         "url": siteUrl + "/",
         "name": "Vidzora",
-        "description": "Fast social video downloader for publicly accessible media."
+        "description": "Free browser-based image, PDF and creator tools."
       },
       {
         "@type": "WebApplication",
         "@id": siteUrl + "/#app",
         "name": "Vidzora",
         "url": siteUrl + "/",
-        "applicationCategory": "MultimediaApplication",
+        "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Web",
         "isAccessibleForFree": true,
         "featureList": [
-          "Public video URL detection",
-          "Multiple downloadable formats when available",
-          "Mobile-friendly interface",
+          "Image compression and exact file sizing",
+          "Image resizing, cropping and conversion",
+          "PDF conversion, compression and merging",
+          "Video frame and thumbnail creation",
+          "Short video to GIF creation",
           "No account required"
         ]
       }
@@ -76,7 +79,7 @@ export default function RootLayout({
       <head>
         <meta name="google-adsense-account" content="ca-pub-9655050547873870" />
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9655050547873870" crossOrigin="anonymous" />
-</head>
+      </head>
       <body>
         {children}
         <script
