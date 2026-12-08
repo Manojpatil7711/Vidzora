@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 type Output = { blob: Blob; name: string; sourceBytes?: number };
-import ToolsAd from "../tools-ad";
 
 type K =
   | "image-compressor"
@@ -439,6 +438,5 @@ export default function ToolClient({ tool, initialTargetSize = "500" }: { tool: 
         <button className="toolRun" disabled={busy || files.length === 0} onClick={startGenerate}>{busy ? "Processing your file…" : tool === "image-size-reducer" ? "Compress image to target size" : tool === "image-compressor" ? "Compress images" : tool === "image-resizer" ? "Resize image" : tool === "image-converter" ? "Convert image format" : tool === "image-cropper" ? "Crop image" : tool === "jpg-to-pdf" ? "Create PDF" : tool === "pdf-to-jpg" ? "Convert PDF to JPG" : tool === "compress-pdf" ? "Compress PDF" : "Merge PDF files"}</button>
         {outputs.length > 0 && <div className="toolOutputs" aria-label="Generated files">{outputs.map((item) => <div key={item.name}><button type="button" className="downloadButton" onClick={() => dl(item.blob, item.name)}><span>↓</span><span><strong>Download file</strong><small>{item.name}</small></span></button>{item.sourceBytes !== undefined && <div className="outputStats">Before {(item.sourceBytes/1024).toFixed(1)} KB · After {(item.blob.size/1024).toFixed(1)} KB{item.sourceBytes>item.blob.size ? " · Saved " + Math.round((1-item.blob.size/item.sourceBytes)*100) + "%" : ""}</div>}</div>)}</div>}
         {msg && <div className="toolMessage" role="status" aria-live="polite">{msg}</div>}
-      </div>
     </section>;
 }
