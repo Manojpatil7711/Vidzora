@@ -21,7 +21,7 @@ const toolSlugs = [
   "compress-pdf",
   "merge-pdf",
 
-  // Video and subtitle tools
+  // Video tools
   "video-frame-extractor",
   "video-thumbnail-maker",
   "video-metadata-viewer",
