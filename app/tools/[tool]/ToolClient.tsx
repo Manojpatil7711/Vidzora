@@ -18,7 +18,7 @@ type K =
 
 const cfg: Record<K, { t: string; d: string; a: string; m?: boolean }> = {
   "image-compressor": { t: "Image Compressor", d: "Batch-compress JPG, PNG and WebP images with adjustable quality.", a: "image/jpeg,image/png,image/webp", m: true },
-  "image-size-reducer": { t: "Image Size Reducer", d: "Reduce images to 20KB, 50KB, 100KB, 200KB or a custom target size.", a: "image/jpeg,image/png,image/webp", m: true },
+  "image-size-reducer": { t: "Compress Image to 50KB", d: "Reduce images to 20KB, 50KB, 100KB, 200KB or a custom target size.", a: "image/jpeg,image/png,image/webp", m: true },
   "image-resizer": { t: "Image Resizer", d: "Batch-resize images to exact pixel dimensions.", a: "image/jpeg,image/png,image/webp", m: true },
   "jpg-to-pdf": { t: "JPG to PDF", d: "Convert one or more images into a single PDF.", a: "image/jpeg,image/png,image/webp", m: true },
   "pdf-to-jpg": { t: "PDF to JPG", d: "Convert PDF pages into JPG images.", a: "application/pdf" },
