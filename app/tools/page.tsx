@@ -1,6 +1,6 @@
 import Link from "next/link";
 const tools=[
- ["image-size-reducer","Image Size Reducer","Reduce a photo toward a target KB or MB size.","↘","Popular"],
+ ["compress-image-to-50kb","Image Size Reducer","Reduce a photo toward a target KB or MB size.","↘","Popular"],
  ["image-compressor","Image Compressor","Make JPG, PNG and WebP files smaller.","◉",""],
  ["image-resizer","Image Resizer","Set precise width and height in pixels.","↔",""],
  ["image-cropper","Image Cropper","Crop photos for profiles, forms and designs.","⌗",""],
@@ -10,9 +10,9 @@ const tools=[
  ["compress-pdf","Compress PDF","Reduce supported PDF file sizes.","▣",""],
  ["merge-pdf","Merge PDF","Combine multiple PDFs in the right order.","⊕",""],
  ["video-frame-extractor","Video Frame Extractor","Save a still image at a chosen timestamp.","▣",""],
- ["video-thumbnail-extractor","Video Thumbnail Maker","Create a still thumbnail from a video.","▧",""],
- ["video-metadata","Video Metadata Viewer","Check duration, dimensions and file size.","ⓘ",""],
- ["video-gif-creator","Video to GIF Creator","Turn a short clip into an animated GIF.","✧",""]
+ ["video-thumbnail-maker","Video Thumbnail Maker","Create a still thumbnail from a video.","▧",""],
+ ["video-metadata-viewer","Video Metadata Viewer","Check duration, dimensions and file size.","ⓘ",""],
+ ["video-to-gif","Video to GIF Creator","Turn a short clip into an animated GIF.","✧",""]
 ] as const;
 export const metadata={title:"All 13 Free Online Tools",description:"Browse all 13 Vidzora utilities for image compression, target KB sizing, resizing, image conversion, PDF tasks and video creator workflows.",alternates:{canonical:"/tools"},robots:{index:true,follow:true}};
 export default function Tools(){
