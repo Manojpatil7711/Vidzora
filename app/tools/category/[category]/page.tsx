@@ -18,16 +18,13 @@ const categories = {
   },
   video: {
     title: "Free Online Video Tools",
-    description: "Use browser-based video utilities to extract frames, make thumbnails, inspect metadata, create GIFs, extract compatible audio and convert subtitles.",
-    intro: "These utilities focus on common creator tasks. Browser support, device memory and input format can affect the result, especially for large video files. Where a tool processes locally, the source file stays in your browser.",
+    description: "Use practical browser-based creator utilities to extract video frames, make thumbnails, inspect local video metadata and create short GIFs.",
+    intro: "These focused creator utilities help prepare still images and short visual assets from video files you own or are authorized to edit. Browser support, device memory and input format can affect results.",
     tools: [
       ["video-frame-extractor", "Video Frame Extractor", "Capture a still image from a chosen timestamp."],
       ["video-thumbnail-extractor", "Video Thumbnail Extractor", "Create a thumbnail image from a video."],
       ["video-metadata", "Video Metadata Viewer", "Inspect file size, duration, dimensions and media type."],
-      ["video-audio-extractor", "Video Audio Extractor", "Create an audio output when the browser and source format are compatible."],
-      ["video-converter-compressor", "Video Converter & Compressor", "Convert compatible video to WebM and adjust output bitrate."],
-      ["video-gif-creator", "Video to GIF Creator", "Create a short animated GIF with output controls."],
-      ["subtitle-converter", "Subtitle Converter", "Convert between SRT and WebVTT subtitle formats."]
+      ["video-gif-creator", "Video to GIF Creator", "Create a short animated GIF with output controls."]
     ],
     tips: ["For large files, close other tabs and allow the browser time to finish processing.", "Use metadata to check dimensions and duration before editing.", "Preview the exported file before sharing it; output formats depend on browser support."]
   },
@@ -75,7 +72,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
     <main className="toolsShell">
       <header className="nav">
         <Link className="brand" href="/">Vidzora<span>•</span></Link>
-        <nav><Link href="/">Downloader</Link><Link href="/tools">All tools</Link></nav>
+        <nav><Link href="/">Home</Link><Link href="/tools">All tools</Link></nav>
       </header>
       <section className="toolsHero">
         <div className="eyebrow">VIDZORA • FREE ONLINE TOOLS</div>
@@ -98,7 +95,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
       <section className="toolsInfo">
         <h2>Tips for better results</h2>
         <ul>{item.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul>
-        <p>For step-by-step instructions, open a tool above. You can also <Link className="freeToolsCta" href="/tools">browse every free tool</Link> or return to the <Link className="freeToolsCta" href="/">Vidzora downloader</Link>.</p>
+        <p>For step-by-step instructions, open a tool above. You can also <Link className="freeToolsCta" href="/tools">browse every free tool</Link> or return to the <Link className="freeToolsCta" href="/">Vidzora home page</Link>.</p>
       </section>
       <footer>
         <span>© {new Date().getFullYear()} Vidzora</span>

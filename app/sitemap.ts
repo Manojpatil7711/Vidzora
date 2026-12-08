@@ -25,10 +25,7 @@ const toolSlugs = [
   "video-frame-extractor",
   "video-thumbnail-extractor",
   "video-metadata",
-  "video-audio-extractor",
-  "video-converter-compressor",
   "video-gif-creator",
-  "subtitle-converter"
 ] as const;
 
 const staticPages = [

@@ -1,324 +1,101 @@
-"use client";
+import Link from "next/link";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { gatedDownload } from "../lib/ad-gate";
+const featuredTools = [
+  ["image-compressor", "Image Compressor", "Reduce JPG, PNG and WebP file size.", "🗜️"],
+  ["image-size-reducer", "Image Size Reducer", "Target an exact KB size for online forms.", "📉"],
+  ["image-resizer", "Image Resizer", "Set exact image dimensions and banner sizes.", "↔️"],
+  ["jpg-to-pdf", "JPG to PDF", "Combine photos and scans into a PDF.", "📄"],
+  ["compress-pdf", "Compress PDF", "Reduce supported PDF file sizes.", "📦"],
+  ["merge-pdf", "Merge PDF", "Combine multiple PDF documents.", "🔗"],
+  ["video-frame-extractor", "Video Frame Extractor", "Save a still frame from your own video.", "🎞️"],
+  ["video-thumbnail-extractor", "Video Thumbnail Maker", "Create a thumbnail from a video file.", "🖼️"],
+  ["video-gif-creator", "Video to GIF", "Create short animated GIFs in your browser.", "✨"]
+] as const;
 
-const platforms = [
-  { name: "YouTube", url: "https://www.youtube.com/", paused: true },
-  { name: "Instagram", url: "https://www.instagram.com/" },
-  { name: "Facebook", url: "https://www.facebook.com/" },
-  { name: "TikTok", url: "https://www.tiktok.com/" },
-  { name: "X", url: "https://x.com/" },
-  { name: "Reddit", url: "https://www.reddit.com/" },
-  { name: "Pinterest", url: "https://www.pinterest.com/" },
-  { name: "Vimeo", url: "https://vimeo.com/" },
-  { name: "Dailymotion", url: "https://www.dailymotion.com/" },
-  { name: "Twitch", url: "https://www.twitch.tv/" },
-  { name: "Snapchat", url: "https://www.snapchat.com/" },
-  { name: "Tumblr", url: "https://www.tumblr.com/" },
-  { name: "VK", url: "https://vk.com/" },
-  { name: "Streamable", url: "https://streamable.com/" },
-  { name: "SoundCloud", url: "https://soundcloud.com/" },
-  { name: "Rutube", url: "https://rutube.ru/" }
-];
-
-type Format = { label: string; url: string };
-
-function AdUnit({ variant }: { variant: "leaderboard" | "rail" | "native" }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const host = ref.current;
-    if (!host || host.dataset.loaded === "true") return;
-    host.dataset.loaded = "true";
-
-    const load = (src: string, attrs: Record<string, string> = {}) => {
-      const script = document.createElement("script");
-      script.src = src;
-      script.async = true;
-      Object.entries(attrs).forEach(([key, value]) => script.setAttribute(key, value));
-      host.appendChild(script);
-    };
-
-    if (variant === "rail") {
-      const config = document.createElement("script");
-      config.text = `atOptions = { 'key' : 'c6cb4978ec0abd9a946ab81ad19949df', 'format' : 'iframe', 'height' : 300, 'width' : 160, 'params' : {} };`;
-      host.appendChild(config);
-      load("https://mergerindirect.com/c6cb4978ec0abd9a946ab81ad19949df/invoke.js");
-    } else if (variant === "leaderboard") {
-      const config = document.createElement("script");
-      config.text = `atOptions = { 'key' : 'b3cb606d29e82761d924c3596c020a6b', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };`;
-      host.appendChild(config);
-      load("https://mergerindirect.com/b3cb606d29e82761d924c3596c020a6b/invoke.js");
-    } else {
-      // Intentionally no native/popunder ad script here. The downloader action
-      // must never trigger an overlay, new tab, or popunder.
-      host.dataset.adPolicy = "non-intrusive-only";
-    }
-  }, [variant]);
-
-  // Temporarily hide ad slots so ads cannot be confused with download controls.
-  return null;
-}
-
-function isAudio(f: Format) {
-  return /audio|mp3|music/i.test(f.label);
-}
-
-function qualityName(label: string) {
-  const match = label.match(/(2160p|1440p|1080p|720p|480p|360p|240p|144p|HD)/i);
-  if (match) return match[1].toUpperCase() === "HD" ? "HD" : match[1];
-  if (/best/i.test(label)) return "Best available";
-  return label.replace(/^Video\s*[•·-]?\s*/i, "").trim() || "Available";
-}
+export const metadata = {
+  title: "Free Online Image, PDF & Creator Tools | Vidzora",
+  description: "Use practical free online tools to compress and resize images, target exact KB sizes, convert and manage PDFs, and create video frames, thumbnails and GIFs. No account required.",
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true }
+};
 
 export default function Home() {
-  const [url, setUrl] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [result, setResult] = useState<any>(null);
-  const [mediaType, setMediaType] = useState<"mp4" | "mp3">("mp4");
-  const [audioLoading, setAudioLoading] = useState(false);
-  const [selectedFormat, setSelectedFormat] = useState<Format | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
-
-  const formats: Format[] = Array.isArray(result?.formats) ? result.formats : [];
-  const videoFormats = useMemo(() => formats.filter((f) => !isAudio(f)), [formats]);
-  const audioFormats = useMemo(() => formats.filter(isAudio), [formats]);
-  const activeFormats = mediaType === "mp3" ? audioFormats : videoFormats;
-
-  useEffect(() => {
-    if (!result) return;
-    const timer = window.setTimeout(() => {
-      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 80);
-    return () => window.clearTimeout(timer);
-  }, [result]);
-
-  useEffect(() => {
-    if (mediaType === "mp3" && !audioFormats.length && videoFormats.length) setMediaType("mp4");
-    if (mediaType === "mp4" && !videoFormats.length && audioFormats.length) setMediaType("mp3");
-  }, [mediaType, audioFormats.length, videoFormats.length]);
-
-  useEffect(() => {
-    setSelectedFormat(activeFormats[0] || null);
-  }, [mediaType, result]);
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setError("");
-    setResult(null);
-    setSelectedFormat(null);
-    if (!url.trim()) return setError("Paste a public video URL first.");
-    setLoading(true);
-    try {
-      const r = await fetch("/api/download", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url: url.trim() })
-      });
-      const d = await r.json();
-      if (!r.ok || !d.success) throw new Error(d.error || "Unable to process this link.");
-      setResult(d);
-      setMediaType(Array.isArray(d.formats) && d.formats.some(isAudio) && !d.formats.some((f: Format) => !isAudio(f)) ? "mp3" : "mp4");
-    } catch (err: any) {
-      setError(err.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function selectMediaType(type: "mp4" | "mp3") {
-    if (type === "mp4") {
-      setMediaType("mp4");
-      return;
-    }
-
-    if (audioFormats.length) {
-      setMediaType("mp3");
-      return;
-    }
-
-    if (!url.trim() || audioLoading) return;
-    setAudioLoading(true);
-    setError("");
-    try {
-      const r = await fetch("/api/download", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url: url.trim(), mode: "audio" })
-      });
-      const d = await r.json();
-      if (!r.ok || !d.success) throw new Error(d.error || "MP3 audio is not available for this link.");
-      setResult((prev: any) => prev ? { ...prev, formats: [...(Array.isArray(prev.formats) ? prev.formats : []), ...(Array.isArray(d.formats) ? d.formats : [])] } : d);
-      setMediaType("mp3");
-    } catch (err: any) {
-      setError(err.message || "Unable to prepare MP3 audio.");
-    } finally {
-      setAudioLoading(false);
-    }
-  }
-
-  function chooseFormat(format: Format) {
-    setSelectedFormat(format);
-    const gateKey = `${result?.platform || "source"}:${format.url}`;
-    gatedDownload(format.url, gateKey);
-  }
-
-  function copyVidzoraLink() {
-    if (!url) return;
-    navigator.clipboard?.writeText(url).then(
-      () => setError("Source link copied."),
-      () => setError("Copy failed. Long-press the source link to copy it.")
-    );
-  }
-
   return (
-    <main>
+    <main className="toolsShell">
       <header className="nav">
-        <a className="brand" href="/">Vidzora<span>•</span></a>
-        <nav className="mainNav"><div className="navPrimary"><a className="homeDownloaderLink" href="/"><strong>DOWNLOADER</strong></a><a className="homeToolsLink" href="/tools"><strong>FREE TOOLS</strong><small>Compress • Convert • PDF • Crop</small></a></div><div className="navInfo"><a href="#how">How it works <span>↘</span></a><a href="#faq">FAQ <span>↘</span></a></div></nav>
+        <Link className="brand" href="/">Vidzora<span>•</span></Link>
+        <nav><a className="toolsNavActive" href="#tools">Core Tools</a><Link href="/about">About</Link><Link href="/contact">Contact</Link></nav>
       </header>
 
-      <section className="hero">
-        <div className="eyebrow"><span className="liveDot" /> YOUR SIMPLE MEDIA WORKSPACE</div>
-        <h1>Download public videos<br/><em>without the clutter.</em></h1>
-        <p className="sub">Paste a link, review the available formats, and choose what works for you — in a clean experience built for mobile and desktop.</p>
+      <section className="toolsHero">
+        <div className="eyebrow">VIDZORA • FREE ONLINE UTILITIES</div>
+        <h1>Useful tools.<br /><em>Nothing unnecessary.</em></h1>
+        <p>Get everyday file tasks done in one simple workspace. Compress and resize images, prepare PDFs, and create useful assets from your own videos — directly in your browser, with no account required.</p>
+        <p><a className="freeToolsCta" href="#tools">Explore core tools ↓</a></p>
+      </section>
 
-        <form onSubmit={submit} className="search">
-          <div className="inputWrap">
-            <span>↗</span>
-            <input ref={inputRef} value={url} onChange={e => setUrl(e.target.value)} placeholder="Paste a video URL…" aria-label="Video URL" inputMode="url" autoComplete="url" required/>
-            {!url && <button type="button" className="pasteBtn" onClick={async () => { try { const text = await navigator.clipboard.readText(); if (text) { setUrl(text.trim()); inputRef.current?.focus(); } } catch { setError("Tap and hold the field, then choose Paste."); } }}>Paste</button>}
-            {url && <button type="button" className="clear" aria-label="Clear video URL" onClick={() => setUrl("")}>×</button>}
-          </div>
-          <button className="downloadBtn" disabled={loading} type="submit">{loading ? "Preparing…" : "Download"}</button>
-        </form>
+      <section className="categoryGrid" aria-label="Browse tools by category">
+        <Link className="categoryCard" href="/tools/category/image">
+          <span aria-hidden="true">▧</span><div><h2>Image Tools</h2><p>Compress, resize, crop and convert images.</p></div><b>Explore →</b>
+        </Link>
+        <Link className="categoryCard" href="/tools/category/pdf">
+          <span aria-hidden="true">▤</span><div><h2>PDF Tools</h2><p>Convert, compress and combine documents.</p></div><b>Explore →</b>
+        </Link>
+        <Link className="categoryCard" href="/tools/category/video">
+          <span aria-hidden="true">▶</span><div><h2>Creator Tools</h2><p>Extract frames, make thumbnails and create GIFs.</p></div><b>Explore →</b>
+        </Link>
+      </section>
 
-        <div className="trustStrip" aria-label="Vidzora benefits">
-          <span><b>✓</b> No account required</span>
-          <span><b>✓</b> Clear format choices</span>
-          <span><b>✓</b> Mobile-friendly</span>
-        </div>
-        <div className="platforms" aria-label="Supported platforms">
-          {platforms.map((p) => (
-            <button
-              className={p.paused ? "platformLink platformPaused" : "platformLink"}
-              type="button"
-              key={p.name}
-              onClick={() => {
-                setError("");
-                if (p.paused) {
-                  setError("YouTube downloads are currently paused. Please use another supported public platform.");
-                  return;
-                }
-                setUrl("");
-                inputRef.current?.focus();
-              }}
-              aria-label={p.paused ? `${p.name} downloads paused` : `Paste a ${p.name} URL`}
-              title={p.paused ? `${p.name} downloads paused` : `Paste a ${p.name} URL`}
-            >
-              <span>{p.name}{p.paused ? " • Paused" : ""}</span>
-            </button>
+      <div className="toolsContentFrame">
+        <section id="tools" className="toolsGrid" aria-label="Essential Vidzora tools">
+          {featuredTools.map(([slug, title, description, icon]) => (
+            <Link className="toolCard" href={"/tools/" + slug} key={slug}>
+              <span className="toolIcon">{icon}</span>
+              <div><h2>{title}</h2><p>{description}</p></div>
+              <b>Open tool →</b>
+            </Link>
           ))}
-        </div>
-        {error && <div className="notice error">{error}</div>}
+        </section>
+      </div>
 
-        {result && <div className="result" ref={resultRef}>
-          <div className="resultHead">
-            <div>
-              <small>{result.platform}</small>
-              <h2>{result.title || "Ready to download"}</h2>
-            </div>
-            <button type="button" className="sourceLinkBtn" onClick={copyVidzoraLink}>Copy source link</button>
-          </div>
-
-          <div className="mediaTypeTabs" role="tablist" aria-label="Download format">
-            <button type="button" className={mediaType === "mp4" ? "mediaTab activeTab" : "mediaTab"} disabled={!videoFormats.length} onClick={() => selectMediaType("mp4")}>MP4 Video</button>
-            <button type="button" className={mediaType === "mp3" ? "mediaTab activeTab" : "mediaTab"} disabled={audioLoading} onClick={() => selectMediaType("mp3")}>{audioLoading ? "Preparing MP3…" : "MP3 Music"}</button>
-          </div>
-
-          <div className="qualityHeader">
-            <span>{mediaType === "mp3" ? "Choose audio" : "Choose video quality"}</span>
-            <span className="qualityHint">{activeFormats.length} option{activeFormats.length === 1 ? "" : "s"}</span>
-          </div>
-
-          <div className="formats">
-            {activeFormats.map((f) => (
-              <button
-                key={f.url}
-                type="button"
-                className={selectedFormat?.url === f.url ? "format formatSelected" : "format"}
-                onClick={() => chooseFormat(f)}
-              >
-                <span>
-                  <strong>{mediaType === "mp3" ? "MP3" : qualityName(f.label)}</strong>
-                  <small>{mediaType === "mp3" ? "Best available audio" : f.label}</small>
-                </span>
-                <b>{selectedFormat?.url === f.url ? "Download ↘" : "Get Available ↘"}</b>
-              </button>
-            ))}
-          </div>
-
-          {!activeFormats.length && <div className="notice error">This source did not return a {mediaType.toUpperCase()} format.</div>}
-          <div className="resultAd"><AdUnit variant="leaderboard" /></div>
-          <p className="microcopy downloadNote">Download starts immediately. Ads never replace or block your download.</p>
-          <button className="again" onClick={() => { setResult(null); setUrl(""); setSelectedFormat(null); }}>Download another</button>
-        </div>}
-        <div className="downloaderBanner belowFoldAd"><AdUnit variant="leaderboard" /></div>
-      </section>
-
-      <section id="free-tools" className="section homeFreeTools">
-        <div>
-          <div className="eyebrow">THE CREATOR TOOLKIT</div>
-          <h2>Everything else you need, in one place.</h2>
-          <p className="microcopy">Compress, convert, crop, resize and work with PDFs using simple browser-based tools.</p>
-          <a className="freeToolsCta" href="/tools">View all free tools →</a>
-        </div>
-        <div className="homeToolCards">
-          <a href="/tools/image-compressor"><strong>🗜️ Image Compressor</strong><span>Compress JPG, PNG & WebP</span></a>
-          <a href="/tools/image-resizer"><strong>↔️ Image Resizer</strong><span>Resize images exactly</span></a>
-          <a href="/tools/jpg-to-pdf"><strong>📄 JPG to PDF</strong><span>Turn images into PDF</span></a>
-          <a href="/tools/compress-pdf"><strong>📦 Compress PDF</strong><span>Reduce PDF file size</span></a>
+      <section className="toolsInfo">
+        <h2>Choose the right tool</h2>
+        <div className="toolGuides">
+          <article>
+            <h3>Reduce image size for forms</h3>
+            <p>Use Image Size Reducer when an upload specifies a maximum KB limit. Use Image Compressor to reduce file size while keeping the same dimensions, or Image Resizer when exact pixel dimensions are required.</p>
+            <p><Link href="/tools/image-size-reducer">Target image KB</Link> · <Link href="/tools/image-compressor">Compress an image</Link> · <Link href="/tools/image-resizer">Resize dimensions</Link></p>
+          </article>
+          <article>
+            <h3>Prepare PDF documents</h3>
+            <p>Convert images to PDF, turn PDF pages into images, reduce supported PDF files, or combine several documents. Always open the exported file once to check page order and readability.</p>
+            <p><Link href="/tools/jpg-to-pdf">JPG to PDF</Link> · <Link href="/tools/compress-pdf">Compress PDF</Link> · <Link href="/tools/merge-pdf">Merge PDFs</Link></p>
+          </article>
+          <article>
+            <h3>Create video assets</h3>
+            <p>Capture a still frame, create a thumbnail, or turn a short section of your own video into an animated GIF. Processing depends on browser support and device memory.</p>
+            <p><Link href="/tools/video-frame-extractor">Extract a frame</Link> · <Link href="/tools/video-thumbnail-extractor">Make a thumbnail</Link> · <Link href="/tools/video-gif-creator">Create a GIF</Link></p>
+          </article>
         </div>
       </section>
 
-      <section id="how" className="section">
-        <div><div className="eyebrow">HOW IT WORKS</div><h2>Three steps. No account.</h2></div>
-        <div className="steps">
-          <article><b>01</b><h3>Copy</h3><p>Copy the link to a public social video.</p></article>
-          <article><b>02</b><h3>Paste</h3><p>Paste it into Vidzora and let us detect the platform.</p></article>
-          <article><b>03</b><h3>Choose & download</h3><p>Select MP4 video or MP3 music, then choose the format returned by the media engine.</p></article>
-        </div>
+      <section className="toolsInfo">
+        <h2>Privacy and file handling</h2>
+        <p>Vidzora does not require an account. Tools designed for browser-side processing work with files on your device. Processing behavior can vary by tool and browser, so check the instructions on each tool page and keep an original copy of important files.</p>
       </section>
 
-      <section className="section revenue">
-        <div><div className="eyebrow">SUPPORTED SOURCES</div><h2>One simple workflow for public video links.</h2></div>
-        <div className="growthCards">
-          <article><strong>01</strong><h3>Popular platforms</h3><p>Vidzora can analyze supported public links from services such as YouTube, Instagram, Facebook and TikTok.</p></article>
-          <article><strong>02</strong><h3>MP4 + MP3</h3><p>When the media engine returns both, users can switch between video and music without pasting the link again.</p></article>
-          <article><strong>03</strong><h3>Mobile-first</h3><p>After processing, the page gently scrolls to the result so the quality selector is immediately visible on phones.</p></article>
-        </div>
+      <section className="toolsInfo">
+        <h2>Frequently asked questions</h2>
+        <details><summary>Are Vidzora tools free?</summary><p>Yes. The listed browser-based utilities are available without creating an account.</p></details>
+        <details><summary>Which tool should I use for a strict photo KB limit?</summary><p>Use Image Size Reducer to target a file size. If the form also specifies pixel dimensions, resize the image first and then reduce its file size.</p></details>
+        <details><summary>Do I need to install an app?</summary><p>No installation is required. Use a modern browser; large files may need more device memory and processing time.</p></details>
+        <details><summary>Why might a file fail to process?</summary><p>The file may be damaged, unsupported, or too large for the available browser memory. Try a supported format or a smaller copy.</p></details>
       </section>
 
-      <section className="section faq">
-        <div><div className="eyebrow">FAQ</div><h2>Good to know.</h2></div>
-        <div>
-          {[
-            ["Is Vidzora free?", "Yes. The downloader is designed to be free to use."],
-            ["Do you save my videos?", "Vidzora does not provide a personal video library or download history."],
-            ["Which links work?", "Public links from supported platforms. Availability can change when platforms change their systems."],
-            ["Why can a link fail?", "Private, deleted, region-restricted or unsupported links may not be downloadable."],
-            ["Can I download only music?", "Yes, when the connected media engine returns an audio URL, the MP3 Music tab appears and can be selected without processing the link again."]
-          ].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-        </div>
-      </section>
-
-      <p className="responsibleUse">Use Vidzora only for content you own or are authorized to save.</p>
-
-      <footer><span>© {new Date().getFullYear()} Vidzora</span><span><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Built for speed. Use responsibly.</span></footer>
-
+      <footer>
+        <span>© {new Date().getFullYear()} Vidzora</span>
+        <span><Link href="/about">About</Link> · <Link href="/contact">Contact</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
+      </footer>
     </main>
   );
 }
