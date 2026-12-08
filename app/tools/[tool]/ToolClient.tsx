@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 type Output = { blob: Blob; name: string; sourceBytes?: number };
-import ToolsAd from "../tools-ad";
 
 type K =
   | "image-compressor"
@@ -359,24 +358,18 @@ export default function ToolClient({ tool, initialTargetSize = "500" }: { tool: 
     void run();
   }
 
-  return <main className="toolShell">
-    <header className="nav">
-      <a className="brand" href="/">Vidzora<span>•</span></a>
-      <nav><a href="/tools">All tools</a><a href="/">Home</a></nav>
-    </header>
-    <section className="toolHero">
-      <div className="eyebrow">Vidzora FREE TOOL</div>
-      <h1>{c.t}</h1>
-      <p>{c.d}</p>
-      <div className="toolBox">
+  return <section className="toolBox toolWorkspaceCard">
+        <div className="toolStepHeading"><span>1</span><div><strong>Upload your file</strong><small>{c.m ? "Select one or more supported files" : "Select one supported file"} · Files are processed in your browser</small></div></div>
         <label className="dropZone" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const picked = Array.from(e.dataTransfer.files).filter(file => c.a.split(",").some(type => file.type === type || (type.endsWith("/*") && file.type.startsWith(type.slice(0,-1))))); if (picked.length) { setFiles(c.m ? picked : picked.slice(0,1)); setMsg(""); } }}>
           <input type="file" accept={c.a} multiple={!!c.m}
             onChange={e => { setFiles(Array.from(e.target.files || [])); setMsg(""); }} />
-          <strong>{files.length ? files.length + " file(s) selected" : "Choose file" + (c.m ? "s" : "")}</strong>
-          <span>Tap to browse or drag and drop {c.m ? "files" : "a file"}</span>
+          <strong>{files.length ? files.length + " file(s) selected" : "Drop your file here"}</strong>
+          <span>JPG, PNG, WebP or PDF · drag and drop supported</span>
+          <span className="uploadButton">Browse {c.m ? "files" : "file"}</span>
         </label>
         {files.length > 0 && <div className="fileQueue" aria-live="polite">{files.map((file,index)=><div className="fileQueueItem" key={file.name + file.lastModified + index}><span>{file.name}</span><small>{(file.size / 1024).toFixed(1)} KB</small></div>)}</div>}
         {(tool === "image-compressor" || tool === "image-size-reducer") && <>
+          <div className="toolStepHeading"><span>2</span><div><strong>Set compression options</strong><small>Choose the target file size and quality</small></div></div>
           <div className="controls2">
             <label>Target size
               <input
@@ -400,6 +393,7 @@ export default function ToolClient({ tool, initialTargetSize = "500" }: { tool: 
           <div className="toolMessage">Batch optimization uses WebP encoding and searches for the best quality that fits your target. The final size can vary by image.</div>
         </>}
         {tool === "image-resizer" && <>
+          <div className="toolStepHeading"><span>2</span><div><strong>Set image dimensions</strong><small>Choose a preset or enter exact pixel dimensions</small></div></div>
           <label className="control">Banner / platform preset
             <select
               defaultValue="Custom"
@@ -424,29 +418,25 @@ export default function ToolClient({ tool, initialTargetSize = "500" }: { tool: 
           </div>
           <div className="toolMessage">Choose a platform preset or enter any custom pixel dimensions.</div>
         </>}
-        {(tool === "pdf-to-jpg" || tool === "compress-pdf") && <div className="controls2">
+        {(tool === "pdf-to-jpg" || tool === "compress-pdf") && <><div className="toolStepHeading"><span>2</span><div><strong>Choose output quality</strong><small>Adjust resolution and compression settings</small></div></div><div className="controls2">
           {tool === "compress-pdf" && <label>Compression quality<select value={pdfQuality} onChange={e=>setPdfQuality(Number(e.target.value))}><option value={55}>Smaller file · 55%</option><option value={72}>Balanced · 72%</option><option value={85}>Higher detail · 85%</option></select></label>}
           <label>Page resolution<select value={pdfResolution} onChange={e=>setPdfResolution(Number(e.target.value))}><option value={1000}>Standard · 1000px</option><option value={1600}>High · 1600px</option><option value={2200}>Very high · 2200px</option></select></label>
-        </div>}
+        </div></>}
         {tool === "compress-pdf" && <div className="toolMessage">This method rebuilds PDF pages as images. Text may no longer be selectable or searchable. Keep your original PDF.</div>}
-        {tool === "image-converter" && <label className="control">Output
+        {tool === "image-converter" && <><div className="toolStepHeading"><span>2</span><div><strong>Choose output format</strong><small>Select the format you need</small></div></div><label className="control">Output
           <select value={fmt} onChange={e => setFmt(e.target.value)}>
             <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>
           </select>
-        </label>}
-        {tool === "image-cropper" && <div className="controls2">
+        </label></>}
+        {tool === "image-cropper" && <><div className="toolStepHeading"><span>2</span><div><strong>Set crop area</strong><small>Enter the crop position and dimensions in pixels</small></div></div><div className="controls2">
           <label>X<input type="number" value={crop.x} onChange={e => setCrop({ ...crop, x: +e.target.value })} /></label>
           <label>Y<input type="number" value={crop.y} onChange={e => setCrop({ ...crop, y: +e.target.value })} /></label>
           <label>Width<input type="number" value={crop.w} onChange={e => setCrop({ ...crop, w: +e.target.value })} /></label>
           <label>Height<input type="number" value={crop.h} onChange={e => setCrop({ ...crop, h: +e.target.value })} /></label>
-        </div>}
-        <button className="toolRun" disabled={busy} onClick={startGenerate}>{busy ? "Preparing file…" : "Generate"}</button>
-        {outputs.length > 0 && <div className="toolOutputs" aria-label="Generated files">{outputs.map((item) => <div key={item.name}><button type="button" className="toolMessage" onClick={() => dl(item.blob, item.name)}>⬇ {item.name}</button>{item.sourceBytes !== undefined && <div className="outputStats">Before {(item.sourceBytes/1024).toFixed(1)} KB · After {(item.blob.size/1024).toFixed(1)} KB{item.sourceBytes>item.blob.size ? " · Saved " + Math.round((1-item.blob.size/item.sourceBytes)*100) + "%" : ""}</div>}</div>)}</div>}
+        </div></>}
+        <div className="toolStepHeading"><span>3</span><div><strong>Process and download</strong><small>Your result will appear below when ready</small></div></div>
+        <button className="toolRun" disabled={busy || files.length === 0} onClick={startGenerate}>{busy ? "Processing your file…" : tool === "image-size-reducer" ? "Compress image to target size" : tool === "image-compressor" ? "Compress images" : tool === "image-resizer" ? "Resize image" : tool === "image-converter" ? "Convert image format" : tool === "image-cropper" ? "Crop image" : tool === "jpg-to-pdf" ? "Create PDF" : tool === "pdf-to-jpg" ? "Convert PDF to JPG" : tool === "compress-pdf" ? "Compress PDF" : "Merge PDF files"}</button>
+        {outputs.length > 0 && <div className="toolOutputs" aria-label="Generated files">{outputs.map((item) => <div key={item.name}><button type="button" className="downloadButton" onClick={() => dl(item.blob, item.name)}><span>↓</span><span><strong>Download file</strong><small>{item.name}</small></span></button>{item.sourceBytes !== undefined && <div className="outputStats">Before {(item.sourceBytes/1024).toFixed(1)} KB · After {(item.blob.size/1024).toFixed(1)} KB{item.sourceBytes>item.blob.size ? " · Saved " + Math.round((1-item.blob.size/item.sourceBytes)*100) + "%" : ""}</div>}</div>)}</div>}
         {msg && <div className="toolMessage" role="status" aria-live="polite">{msg}</div>}
-      </div>
-      <div className="toolTrust"><b>✓ Simple</b><b>✓ Mobile friendly</b><b>✓ No account</b></div>
-      <div className="toolPageAd"><ToolsAd variant="rectangle" /></div>
-
-    </section>
-  </main>;
+    </section>;
 }
