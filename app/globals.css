@@ -214,3 +214,5 @@ footer{display:flex;justify-content:space-between;gap:15px;max-width:1160px;marg
 .outputStats{margin:8px 0 0;color:#1689a4;font-size:12px}
 .advancedLabel{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;color:#52607a;font-size:13px}
 .advancedLabel input[type=range]{width:min(100%,240px);accent-color:#6956e8}
+
+.controls2 select{width:100%;margin-top:5px;padding:11px;background:#f7f8fc;color:#273450;border:1px solid #dfe4ef;border-radius:10px}
