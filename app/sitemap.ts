@@ -10,7 +10,7 @@ const siteUrl = "https://vidzora-pi.vercel.app";
 const toolSlugs = [
   // Image tools
   "image-compressor",
-  "image-size-reducer",
+  "compress-image-to-50kb",
   "image-resizer",
   "image-converter",
   "image-cropper",
@@ -23,9 +23,9 @@ const toolSlugs = [
 
   // Video and subtitle tools
   "video-frame-extractor",
-  "video-thumbnail-extractor",
-  "video-metadata",
-  "video-gif-creator",
+  "video-thumbnail-maker",
+  "video-metadata-viewer",
+  "video-to-gif",
 ] as const;
 
 const staticPages = [
