@@ -27,7 +27,7 @@ button,a,input,select{ -webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(85,72,217,.28);outline-offset:3px}
 main{min-height:100vh}
 .toolsShell,.toolShell{background:var(--page);color:var(--ink);min-height:100vh}
-.nav{height:76px;display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto;padding:0 28px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.92)}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;max-width:none;margin:0;padding:0 max(28px,calc((100vw - 1124px)/2));border-bottom:1px solid var(--line);background:rgba(255,255,255,.96)}
 .brand{display:inline-flex;align-items:center;gap:2px;font-size:25px;font-weight:850;letter-spacing:-1.2px;color:#17213a}
 .brand span{font-size:11px;color:var(--primary);margin-left:2px;align-self:flex-start;margin-top:5px}
 .nav nav{display:flex;align-items:center;gap:26px;color:#58657c;font-size:14px;font-weight:650}
@@ -142,7 +142,7 @@ footer a:hover{color:var(--primary)}
 .downloadButton small{margin-top:2px;color:#5b8190;font-size:11px;overflow-wrap:anywhere}
 .downloadButton:hover{border-color:#73c8da;background:#e6f8fc}
 .outputStats{margin:6px 0 0;color:var(--success);font-size:11px;font-weight:650}
-.videoToolPreview{display:block;width:100%;max-height:390px;margin:4px 0 20px;border-radius:12px;background:#111827;object-fit:contain}
+.videoToolPreview:not([src]){display:none}\n.videoToolPreview{display:block;width:100%;max-height:390px;margin:4px 0 20px;border-radius:12px;background:#111827;object-fit:contain}
 .videoMetadataGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
 .videoMetadataGrid>div{padding:12px;border:1px solid var(--line);border-radius:9px;background:#fafbff}
 .videoMetadataGrid span{display:block;color:var(--muted-2);font-size:11px}
