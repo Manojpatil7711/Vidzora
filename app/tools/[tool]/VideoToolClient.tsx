@@ -412,27 +412,18 @@ export default function VideoToolClient({ tool }: { tool: VideoTool }) {
     ["MIME", file.type || "—"],
   ] : [];
 
-  return <main className="toolsShell">
-    <header className="nav">
-      <a className="brand" href="/">Vidzora<span>•</span></a>
-      <nav><a href="/tools">All Tools</a><a className="toolsNavActive" href="/">Downloader</a></nav>
-    </header>
-
-    <section className="toolHero">
-      <div className="eyebrow">VIDZORA • VIDEO TOOLS</div>
-      <h1>{cfg.title}</h1>
-      <p>{cfg.description}</p>
-
-      <div className="toolBox videoToolBox">
+  return <section className="toolBox videoToolBox toolWorkspaceCard">
+        <div className="toolStepHeading"><span>1</span><div><strong>Upload your video</strong><small>Choose a video file from your device · processed in your browser</small></div></div>
         <label className="dropZone videoDropZone">
           <input ref={inputRef} type="file" accept={cfg.accept} onChange={e => void choose(e.target.files?.[0])} />
-          <strong>{file ? file.name : "Choose a video"}</strong>
-          <span>{file ? `${formatBytes(file.size)} • ${formatDuration(duration)}` : "Up to 500 MB • processed locally in your browser"}</span>
+          <strong>{file ? file.name : "Drop your video here"}</strong>
+          <span>{file ? `${formatBytes(file.size)} • ${formatDuration(duration)}` : "MP4, WebM or another browser-supported video format"}</span>
+          <span className="uploadButton">Browse video</span>
         </label>
 
         <video ref={videoRef} className="videoToolPreview" controls playsInline preload="metadata" />
 
-        {tool === "video-frame-extractor" && <div className="videoControls">
+        {tool === "video-frame-extractor" && <><div className="toolStepHeading"><span>2</span><div><strong>Choose frame settings</strong><small>Set the timestamp and image format</small></div></div><div className="videoControls">
           <label>Frame time (seconds)
             <input type="number" min="0" max={duration || undefined} step="0.01" value={time} onChange={e => setTime(e.target.value)} />
           </label>
@@ -442,19 +433,23 @@ export default function VideoToolClient({ tool }: { tool: VideoTool }) {
               <option value="image/png">PNG</option>
             </select>
           </label>
-        </div>}
+        </div></>}
 
         {tool === "video-metadata" && <div className="videoMetadataGrid">
           {meta.map(([k, v]) => <div key={k}><span>{k}</span><strong>{v}</strong></div>)}
         </div>}
+
+        {tool === "video-thumbnail-extractor" && <div className="toolStepHeading"><span>2</span><div><strong>Thumbnail settings</strong><small>We'll capture a clear frame automatically</small></div></div>}
+        {tool === "video-metadata" && <div className="toolStepHeading"><span>2</span><div><strong>Video details</strong><small>Review the file information below</small></div></div>}
 
         {tool === "video-thumbnail-extractor" && <div className="toolMessage">The thumbnail is captured from about one-third into the video. Use Frame Extractor when you need an exact timestamp.</div>}
 
         {tool === "video-audio-extractor" && <div className="toolMessage">Output is WebM/Opus and is created locally. The video plays once while audio is captured, so keep this tab open.</div>}
         {tool === "video-converter-compressor" && <div className="videoControls"><label>Output quality<select value={videoQuality} onChange={e => setVideoQuality(e.target.value as "low" | "medium" | "high")}><option value="low">Low • smaller</option><option value="medium">Medium • balanced</option><option value="high">High • better quality</option></select></label></div>}
 
+        <div className="toolStepHeading"><span>{tool === "video-frame-extractor" || tool === "video-metadata" || tool === "video-thumbnail-extractor" ? "3" : "2"}</span><div><strong>Process your video</strong><small>The result will be prepared on this device</small></div></div>
         <button className="toolRun" disabled={busy || !file} onClick={() => void run()}>
-          {busy ? "Processing…" : tool === "video-metadata" ? "Refresh Metadata" : "Create & Download"}
+          {busy ? "Processing your video…" : tool === "video-metadata" ? "Read video details" : tool === "video-thumbnail-extractor" ? "Create thumbnail & download" : "Extract frame & download"}
         </button>
 
         {busy && progress > 0 && <div className="toolMessage" role="status" aria-live="polite">Processing {progress}%</div>}
@@ -462,8 +457,5 @@ export default function VideoToolClient({ tool }: { tool: VideoTool }) {
         {message && <div className="toolMessage" role="status">{message}</div>}
       </div>
 
-      <div className="toolTrust"><b>✓ Browser-first</b><b>✓ No account</b><b>✓ No video upload</b></div>
-      <div className="toolPageAd"><ToolsAd variant="rectangle" /></div>
-    </section>
-  </main>;
+    </section>;
 }
