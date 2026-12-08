@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./about-contact.css";
 const siteUrl="https://vidzora-pi.vercel.app";
 export const metadata:Metadata={
  metadataBase:new URL(siteUrl),
