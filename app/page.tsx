@@ -7,18 +7,18 @@ const groups = [
 ];
 const tools = [
   ["compress-image-to-50kb","Compress Image to 50KB","Reduce photos to 20KB, 50KB, 100KB, 200KB or a custom target.","↘","Popular · Image"],
-  ["image-compressor","Image Compressor","Compress JPG, PNG and WebP images without changing dimensions.","◉",""],
-  ["image-resizer","Image Resizer","Resize images to exact width and height in pixels.","↔",""],
-  ["image-cropper","Image Cropper","Crop an image to the exact area you need.","⌗",""],
-  ["image-converter","Image Format Converter","Convert between JPG, PNG and WebP file formats.","⇄",""],
-  ["jpg-to-pdf","JPG to PDF Converter","Combine multiple JPG images into one PDF.","▤",""],
-  ["pdf-to-jpg","PDF to JPG Converter","Save each PDF page as a JPG image.","▧",""],
-  ["compress-pdf","PDF Compressor","Reduce PDF file size with quality controls.","▣",""],
-  ["merge-pdf","Merge PDF Files","Combine multiple PDF documents in order.","⊕",""],
-  ["video-frame-extractor","Video Frame Extractor","Capture and download a frame at an exact timestamp.","▣",""],
-  ["video-thumbnail-maker","Video Thumbnail Maker","Create a thumbnail image from your video.","▧",""],
-  ["video-metadata-viewer","Video Metadata Viewer","View video duration, dimensions, format and file size.","ⓘ",""],
-  ["video-to-gif","Video to GIF Creator","Convert a short video clip into an animated GIF.","✧",""]
+  ["image-compressor","Image Compressor","Compress JPG, PNG and WebP images without changing dimensions.","◉","Image"],
+  ["image-resizer","Image Resizer","Resize images to exact width and height in pixels.","↔","Image"],
+  ["image-cropper","Image Cropper","Crop an image to the exact area you need.","⌗","Image"],
+  ["image-converter","Image Format Converter","Convert between JPG, PNG and WebP file formats.","⇄","Image"],
+  ["jpg-to-pdf","JPG to PDF Converter","Combine multiple JPG images into one PDF.","▤","PDF"],
+  ["pdf-to-jpg","PDF to JPG Converter","Save each PDF page as a JPG image.","▧","PDF"],
+  ["compress-pdf","PDF Compressor","Reduce PDF file size with quality controls.","▣","PDF"],
+  ["merge-pdf","Merge PDF Files","Combine multiple PDF documents in order.","⊕","PDF"],
+  ["video-frame-extractor","Video Frame Extractor","Capture and download a frame at an exact timestamp.","▣","Video"],
+  ["video-thumbnail-maker","Video Thumbnail Maker","Create a thumbnail image from your video.","▧","Video"],
+  ["video-metadata-viewer","Video Metadata Viewer","View video duration, dimensions, format and file size.","ⓘ","Video"],
+  ["video-to-gif","Video to GIF Creator","Convert a short video clip into an animated GIF.","✧","Video"]
 ] as const;
 export const metadata = {
  title:"Free Online Image, PDF & Video Tools | Vidzora",
