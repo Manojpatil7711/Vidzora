@@ -6,7 +6,7 @@ const groups = [
   { slug:"video", icon:"▶", name:"Creator tools", desc:"Extract frames, inspect video and create GIFs.", count:"4 tools" }
 ];
 const tools = [
-  ["image-size-reducer","Image Size Reducer","Reduce a photo toward a target KB or MB size.","↘","Popular"],
+  ["compress-image-to-50kb","Image Size Reducer","Reduce a photo toward a target KB or MB size.","↘","Popular"],
   ["image-compressor","Image Compressor","Make JPG, PNG and WebP files smaller.","◉",""],
   ["image-resizer","Image Resizer","Set precise width and height in pixels.","↔",""],
   ["image-cropper","Image Cropper","Crop photos for profiles, forms and designs.","⌗",""],
@@ -16,9 +16,9 @@ const tools = [
   ["compress-pdf","Compress PDF","Reduce supported PDF file sizes.","▣",""],
   ["merge-pdf","Merge PDF","Combine multiple PDFs in the right order.","⊕",""],
   ["video-frame-extractor","Video Frame Extractor","Save a still image at a chosen timestamp.","▣",""],
-  ["video-thumbnail-extractor","Video Thumbnail Maker","Create a still thumbnail from a video.","▧",""],
-  ["video-metadata","Video Metadata Viewer","Check duration, dimensions and file size.","ⓘ",""],
-  ["video-gif-creator","Video to GIF Creator","Turn a short clip into an animated GIF.","✧",""]
+  ["video-thumbnail-maker","Video Thumbnail Maker","Create a still thumbnail from a video.","▧",""],
+  ["video-metadata-viewer","Video Metadata Viewer","Check duration, dimensions and file size.","ⓘ",""],
+  ["video-to-gif","Video to GIF Creator","Turn a short clip into an animated GIF.","✧",""]
 ] as const;
 export const metadata = {
  title:"Free Online Image, PDF & Video Tools | Vidzora",
@@ -42,7 +42,7 @@ export default function Home(){
    <div className="toolsGrid homeToolGrid">{tools.map(([slug,name,desc,icon,tag])=><Link className="toolCard" href={"/tools/"+slug} key={slug}><div className="toolCardTop"><span className="toolIcon">{icon}</span>{tag&&<span className="toolTag">{tag}</span>}</div><div><h2>{name}</h2><p>{desc}</p></div><b>Open tool <span>↗</span></b></Link>)}</div>
   </section>
   <section className="toolsInfo homeUseCases"><div className="eyebrow">START WITH YOUR TASK</div><h2>Find the right tool in seconds</h2><div className="useCaseGrid">
-   <article><span>01</span><h3>Photo upload limits</h3><p>Need a photo below a specific KB limit? Start with Image Size Reducer, then check the exported file size and accepted format.</p><Link href="/tools/image-size-reducer">Reduce image size ↗</Link></article>
+   <article><span>01</span><h3>Photo upload limits</h3><p>Need a photo below a specific KB limit? Start with Image Size Reducer, then check the exported file size and accepted format.</p><Link href="/tools/compress-image-to-50kb">Reduce image size ↗</Link></article>
    <article><span>02</span><h3>Documents and forms</h3><p>Convert scans to PDF, turn PDF pages into images, or combine separate documents into one ordered file.</p><Link href="/tools/jpg-to-pdf">Prepare a PDF ↗</Link></article>
    <article><span>03</span><h3>Video content creation</h3><p>Capture a specific frame, make a thumbnail, inspect video details or create a short animated GIF.</p><Link href="/tools/video-frame-extractor">Create video assets ↗</Link></article>
   </div></section>
