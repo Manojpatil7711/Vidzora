@@ -5,7 +5,7 @@ const siteUrl="https://vidzora-pi.vercel.app";
 export const metadata:Metadata={
  metadataBase:new URL(siteUrl),
  title:{default:"Free Online Image, PDF & Video Tools | Vidzora",template:"%s | Vidzora"},
- description:"13 practical free online tools to compress and resize images, reduce photos to a target KB size, convert and manage PDFs, and create video frames and GIFs.",
+ description:"Compress photos to target KB sizes, resize images, convert PDFs and create video frames or GIFs with free browser-based tools.",
  applicationName:"Vidzora",
  alternates:{canonical:siteUrl+"/"},
  openGraph:{title:"Free Online Image, PDF & Video Tools | Vidzora",description:"Simple browser-first tools for images, PDFs and video creator tasks. No account required.",url:siteUrl+"/",siteName:"Vidzora",type:"website"},

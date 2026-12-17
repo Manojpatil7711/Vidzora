@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About Vidzora | Simple Tools for Everyday File Work",
+  title: "About & Our Tools",
   description: "Meet Vidzora: a focused collection of browser-first tools for image compression, PDF conversion and practical video tasks.",
   alternates: { canonical: "/about" },
   robots: { index: true, follow: true }

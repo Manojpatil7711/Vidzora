@@ -22,7 +22,7 @@ const tools = [
 ] as const;
 export const metadata = {
  title:"Free Online Image, PDF & Video Tools | Vidzora",
- description:"Use 13 practical free online tools to compress and resize images, reduce photos to a target KB size, convert and manage PDFs, and create video frames and GIFs. No account required.",
+ description:"Compress photos to target KB sizes, resize images, convert PDFs and create video frames or GIFs with 13 free browser-based tools. No account needed.",
  alternates:{canonical:"/"},
  robots:{index:true,follow:true}
 };
