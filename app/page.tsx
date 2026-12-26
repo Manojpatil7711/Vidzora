@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ReferralBanner from "./components/ReferralBanner";
 
 const groups = [
   { slug:"image", icon:"▧", name:"Image tools", desc:"Compress, resize, crop and convert photos.", count:"5 tools" },
@@ -28,7 +29,7 @@ export const metadata = {
 };
 export default function Home(){
  return <main className="toolsShell">
-  <header className="nav"><Link className="brand" href="/">vidzora<span>®</span></Link><nav><a className="toolsNavActive" href="#tools">Explore tools</a><Link href="/about">About</Link><Link href="/contact">Contact</Link></nav></header>
+  <header className="nav"><Link className="brand" href="/">vidzora<span>®</span></Link><nav><a className="toolsNavActive" href="#tools">Explore tools</a><Link href="/guides">Guides</Link><Link href="/about">About</Link><Link href="/contact">Contact</Link></nav></header>
   <section className="toolsHero homeHero">
    <div className="eyebrow"><span className="statusDot"/> FREE ONLINE UTILITIES · NO SIGN-UP</div>
    <h1>Everyday file tasks,<br/><em>made effortless.</em></h1>
@@ -52,6 +53,18 @@ export default function Home(){
    <details><summary>Are my files uploaded?</summary><p>Tools are designed for browser-first processing. Check the file-handling note on each tool page, and avoid using any online service for confidential files unless its privacy terms meet your needs.</p></details>
    <details><summary>Will an image always reach the exact KB target?</summary><p>Not always. File content and browser encoding affect the result. Always check the downloaded file size and confirm the destination accepts its format.</p></details>
   </section>
-  <footer><span>© {new Date().getFullYear()} Vidzora. Useful tools, thoughtfully made.</span><span><Link href="/about">About</Link> · <Link href="/contact">Contact</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span></footer>
+    <section className="toolsInfo homeGuides">
+   <div className="eyebrow">PRACTICAL GUIDES</div>
+   <h2>Understand the file before you process it</h2>
+   <p>Choose a clear workflow, learn what changes during conversion and check the output before sharing or submitting it.</p>
+   <div className="useCaseGrid">
+    <article><span>01</span><h3>JPG, PNG or WebP?</h3><p>Compare image formats, transparency, file size and compatibility.</p><Link href="/guides/jpg-png-webp-format-guide">Choose an image format ↗</Link></article>
+    <article><span>02</span><h3>PDF compression</h3><p>Understand why scanned PDFs behave differently and when text may become an image.</p><Link href="/guides/pdf-compression-quality-guide">Keep PDF text readable ↗</Link></article>
+    <article><span>03</span><h3>Video to GIF</h3><p>Balance clip length, frame rate, dimensions and colour count.</p><Link href="/guides/video-to-gif-size-quality-guide">Create a smaller GIF ↗</Link></article>
+   </div>
+   <p><Link className="textLink" href="/guides">Explore all practical guides →</Link></p>
+  </section>
+  <ReferralBanner />
+<footer><span>© {new Date().getFullYear()} Vidzora. Useful tools, thoughtfully made.</span><span><Link href="/about">About</Link> · <Link href="/contact">Contact</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/guides">Guides</Link></span></footer>
  </main>;
 }

@@ -65,7 +65,7 @@ export default function About() {
         <Link href="/contact" className="aboutPrimary">Get in touch <span>↗</span></Link>
       </section>
 
-      <nav className="aboutLegalLinks" aria-label="Related policies"><Link href="/">Home</Link><Link href="/tools">All tools</Link><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms of use</Link><Link href="/contact">Contact</Link></nav>
+      <nav className="aboutLegalLinks" aria-label="Related policies"><Link href="/">Home</Link><Link href="/tools">All tools</Link><Link href="/guides">Practical guides</Link><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms of use</Link><Link href="/contact">Contact</Link></nav>
     </main>
   );
 }

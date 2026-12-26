@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How Vidzora handles submitted links, local file processing, hosting logs and advertising technologies.",
+  description: "How Vidzora handles local image, PDF and video processing, technical logs and advertising technologies.",
   alternates: { canonical: "/privacy" },
   robots: { index: true, follow: true }
 };
@@ -11,29 +11,31 @@ export default function Privacy() {
   return <main className="legal">
     <a href="/">← Vidzora home</a>
     <h1>Privacy Policy</h1>
-    <p><strong>Last updated: October 25, 2026</strong></p>
-    <p>Vidzora provides a public-link media downloader and browser-based image, video and PDF utilities. This policy explains the main data flows that may occur when you use the website.</p>
+    <p><strong>Last updated: December 26, 2026</strong></p>
+    <p>Vidzora provides browser-based image, PDF and video utilities. The current tools are designed to process the selected file in your browser. This policy explains the information involved when you visit the site and use those tools.</p>
 
-    <h2>Information you submit</h2>
-    <p>Vidzora does not require an account and does not provide a personal download history or permanent video library. If you use the public-link downloader, the URL you submit is sent to the website's processing endpoint and may be passed to a third-party media-processing provider to retrieve available formats. Do not submit private, confidential or sensitive links.</p>
+    <h2>Files you select</h2>
+    <p>The current image, PDF and video workflows use browser features such as local file access, canvas rendering and browser-based document or media libraries. The source file is processed on your device and is not intentionally uploaded to Vidzora's application server by these tool workflows. Your browser may still request page code, fonts, scripts or processing libraries from hosting and content-delivery providers. Browser extensions, device software and network infrastructure outside Vidzora operate under their own policies.</p>
+    <p>Do not use a shared or untrusted device for confidential files. Keep your original file and review the downloaded result before relying on it.</p>
 
-    <h2>Files processed in your browser</h2>
-    <p>Tools described as browser-based or local process selected image, video, subtitle or PDF files on your device. These tools are designed not to upload the source file for the stated local operation. Browser extensions, device software and network infrastructure outside Vidzora may behave independently.</p>
+    <h2>Information collected by hosting and security systems</h2>
+    <p>Vidzora is hosted by a third-party hosting provider. The provider's infrastructure may process ordinary technical information such as IP address, request time, browser and device details, requested URLs and error logs to deliver, secure and troubleshoot the website. Retention and handling of these records are governed in part by the provider's policies.</p>
 
-    <h2>Hosting and technical logs</h2>
-    <p>The website is hosted by a third-party hosting provider. Hosting and security systems may process technical information such as IP address, request time, browser details and error logs to deliver, protect and troubleshoot the service. Retention and handling may be governed by the provider's own policies.</p>
+    <h2>Advertising</h2>
+    <p>Vidzora uses Google AdSense to provide advertising. Google and its advertising partners may use cookies, device identifiers or similar technologies to deliver, measure and personalise ads, subject to your region, account settings and applicable consent requirements. Learn more in <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google's advertising technologies policy</a> and manage available preferences through <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">My Ad Center</a>.</p>
+    <p>A clearly labelled sponsored referral link to HilltopAds may appear on the Vidzora homepage. If you follow that link, you leave Vidzora and the destination site applies its own privacy policy and technologies. Vidzora does not control third-party websites.</p>
 
-    <h2>Advertising and third parties</h2>
-    <p>Advertising may be provided by third-party partners. When ads are active, those partners may use cookies, device identifiers or similar technologies according to their own policies and applicable settings. Vidzora does not control third-party websites, processing services or their privacy practices. Review the relevant provider's policy before using its service.</p>
+    <h2>Accounts and personal information</h2>
+    <p>Vidzora does not require an account to use the listed tools and does not provide a personal file library or download history. Do not enter passwords, payment details, identity numbers or other sensitive personal information into a file or form unless the tool explicitly requires it and you understand the destination.</p>
 
-    <h2>Children and sensitive information</h2>
-    <p>Do not submit sensitive personal information or private media links. The website is not designed as a service for collecting personal information from children.</p>
+    <h2>Children</h2>
+    <p>Vidzora is a general-purpose utility website and is not designed to collect personal information from children. Do not submit children's sensitive information or private media.</p>
 
     <h2>Your choices</h2>
-    <p>You can choose not to submit a URL or file and can stop using the website at any time. You may also control cookies through your browser and review available advertising privacy settings where applicable.</p>
+    <p>You can choose not to select a file and can stop using the website at any time. You can manage or clear cookies through your browser and review Google's available advertising privacy settings. Blocking scripts or cookies may affect some website or advertising functions.</p>
 
-    <h2>Policy changes</h2>
-    <p>This policy may be updated when the website's features or service providers change. The latest version will be published on this page with its update date.</p>
+    <h2>Changes to this policy</h2>
+    <p>This policy may change when the tools, hosting arrangements or advertising technologies change. The latest version and update date will be published on this page.</p>
 
     <h2>Contact</h2>
     <p>For privacy questions, contact <a href="mailto:Manojpatil7711@gmail.com">Manojpatil7711@gmail.com</a> or visit the <a href="/contact">Contact page</a>.</p>
