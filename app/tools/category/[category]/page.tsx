@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { guides } from "@/lib/guides";
 
 const categories = {
  image:{title:"Free Online Image Tools",description:"Compress images, reduce photo size to a target KB, resize pictures, convert JPG PNG WebP and crop images online.",intro:"Choose the image task that matches your requirement. These browser-first utilities help prepare images for online forms, profile photos, websites and everyday sharing. Keep the original and check the exported dimensions, format and file size.",tools:[["compress-image-to-50kb","Compress Image to 50KB","Reduce photos to 20KB, 50KB, 100KB or a custom KB target."],["image-compressor","Image Compressor","Compress JPG, PNG and WebP without changing dimensions manually."],["image-resizer","Image Resizer","Set exact width and height in pixels."],["image-cropper","Image Cropper","Crop photos for forms, profiles and designs."],["image-converter","Image Format Converter","Convert between JPG, PNG and WebP."]],tips:["For strict upload limits, check both file size and accepted image format.","Resize dimensions before compression when the image is much larger than required.","Keep transparency with PNG or WebP; JPG does not preserve transparent pixels."]},
