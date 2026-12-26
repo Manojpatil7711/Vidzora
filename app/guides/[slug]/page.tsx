@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { guides } from "@/lib/guides";
+import { guides } from "../../../lib/guides";
 
 type Props = { params: Promise<{ slug: string }> };
 
