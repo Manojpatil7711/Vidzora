@@ -65,6 +65,6 @@ export default function Home(){
    <p><Link className="textLink" href="/guides">Explore all practical guides →</Link></p>
   </section>
   <ReferralBanner />
-<footer><span>© {new Date().getFullYear()} Vidzora. Useful tools, thoughtfully made.</span><span><Link href="/about">About</Link> · <Link href="/contact">Contact</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span></footer>
+<footer><span>© {new Date().getFullYear()} Vidzora. Useful tools, thoughtfully made.</span><span><Link href="/about">About</Link> · <Link href="/contact">Contact</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/guides">Guides</Link></span></footer>
  </main>;
 }
