@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./about-contact.css";
+import AdSenseLoader from "./components/AdSenseLoader";
 const siteUrl="https://vidzora-pi.vercel.app";
 export const metadata:Metadata={
  metadataBase:new URL(siteUrl),
@@ -15,5 +16,5 @@ export const metadata:Metadata={
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
  const jsonLd={"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":siteUrl+"/#website",url:siteUrl+"/",name:"Vidzora",description:"Free browser-first image, PDF and video utilities."},{"@type":"WebApplication","@id":siteUrl+"/#app",name:"Vidzora",url:siteUrl+"/",applicationCategory:"UtilitiesApplication",operatingSystem:"Web",isAccessibleForFree:true,featureList:["Image compression and target KB sizing","Image resizing, cropping and JPG PNG WebP conversion","JPG to PDF and PDF to JPG conversion","PDF compression and merging","Video frame and thumbnail creation","Video metadata viewer and short video to GIF creation"]}]};
- return <html lang="en"><head><meta name="google-adsense-account" content="ca-pub-9655050547873870"/><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9655050547873870" crossOrigin="anonymous"/></head><body>{children}<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/></body></html>;
+ return <html lang="en"><head><meta name="google-adsense-account" content="ca-pub-9655050547873870"/></head><body>{children}<AdSenseLoader /><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/></body></html>;
 }
