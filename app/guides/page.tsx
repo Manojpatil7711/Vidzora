@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { guides } from "@/lib/guides";
+import { guides } from "../../lib/guides";
 
 export const metadata = {
   title: "Practical Guides for Image, PDF and Video Tasks",
