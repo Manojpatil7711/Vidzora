@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { guides } from "@/lib/guides";
 
 const siteUrl = "https://vidzora-pi.vercel.app";
 
@@ -31,6 +32,7 @@ const toolSlugs = [
 const staticPages = [
   { path: "/", changeFrequency: "weekly", priority: 1.0 },
   { path: "/tools", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/guides", changeFrequency: "monthly", priority: 0.8 },
 
   // Category landing pages
   { path: "/tools/category/image", changeFrequency: "weekly", priority: 0.8 },
@@ -57,5 +59,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7
   }));
 
-  return [...pages, ...tools];
+  const guidePages: MetadataRoute.Sitemap = guides.map((guide) => ({
+    url: `${siteUrl}/guides/${guide.slug}`,
+    changeFrequency: "monthly",
+    priority: 0.8
+  }));
+
+  return [...pages, ...tools, ...guidePages];
 }
