@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { guides } from "@/lib/guides";
+import { guides } from "../lib/guides";
 
 const siteUrl = "https://vidzora-pi.vercel.app";
 
