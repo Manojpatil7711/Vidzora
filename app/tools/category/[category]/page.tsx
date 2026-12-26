@@ -74,7 +74,7 @@ export async function generateMetadata({params}:{params:Promise<{category:string
 export default async function CategoryPage({params}:{params:Promise<{category:string}>}){
  const {category}=await params;if(!(category in categories))notFound();const item=categories[category as CategoryKey];const education=categoryEducation[category as CategoryKey];
  const schema={"@context":"https://schema.org","@type":"CollectionPage",name:item.title,description:item.description,url:"https://vidzora-pi.vercel.app/tools/category/"+category,hasPart:item.tools.map(([slug,title])=>({"@type":"WebApplication",name:title,url:"https://vidzora-pi.vercel.app/tools/"+slug,applicationCategory:"UtilitiesApplication",isAccessibleForFree:true}))};
- return <main className="toolsShell"><header className="nav"><Link className="brand" href="/">vidzora<span>®</span></Link><nav><Link href="/">Home</Link><Link href="/tools">All tools</Link></nav></header>
+ return <main className="toolsShell"><header className="nav"><Link className="brand" href="/">vidzora<span>®</span></Link><nav><Link href="/">Home</Link><Link href="/tools">All tools</Link><Link href="/guides">Guides</Link></nav></header>
  <section className="toolsHero categoryHero"><div className="eyebrow">VIDZORA TOOL COLLECTION</div><h1>{item.title}<br/><em>One clear tool for each task.</em></h1><p>{item.description}</p><div className="breadcrumb"><Link href="/">Home</Link><span> / </span><Link href="/tools">Tools</Link><span> / </span><span>{category}</span></div></section>
  <section className="toolsInfo categoryIntro"><h2>Choose the right tool</h2><p>{item.intro}</p></section>
  <section className="toolsGrid categoryToolGrid" aria-label={item.title}>{item.tools.map(([slug,title,description])=><Link className="toolCard" href={"/tools/"+slug} key={slug}><span className="toolIcon">✦</span><div><h2>{title}</h2><p>{description}</p></div><b>Open tool <span>↗</span></b></Link>)}</section>
@@ -87,7 +87,7 @@ export default async function CategoryPage({params}:{params:Promise<{category:st
   <h3>Read the detailed guides</h3>
   <ul>{education.guideLinks.map((guide)=><li key={guide.href}><Link className="textLink" href={guide.href}>{guide.label} ↗</Link></li>)}</ul>
  </section>
- <footer><span>© {new Date().getFullYear()} Vidzora</span><span><Link href="/about">About</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span></footer>
+ <footer><span>© {new Date().getFullYear()} Vidzora</span><span><Link href="/about">About</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/guides">Guides</Link></span></footer>
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
  </main>;
 }
